@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>世界在哪裡製造晶片？——全球半導體產業地圖</title>
+  <meta
+    name="description"
+    content="透過互動式世界地圖，從美國、荷蘭、德國、日本、韓國與臺灣六個關鍵參與地區及跨國供應鏈連線，理解全球半導體產業的專業分工與相互依賴。"
+  >
+  <!-- 使用相對路徑載入樣式表，確保部署到 GitHub Pages 子路徑時正常運作 -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- 無障礙跳轉連結：鍵盤使用者可直接跳至主要內容 -->
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <!-- 頂部標題與研究導覽 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-text">
+        <div class="header-meta">
+          <span class="badge badge-primary">高中自主學習研究專題</span>
+          <span class="badge badge-neutral" id="project-version-badge">第三階段體驗優化版（v0.3）</span>
+        </div>
+        <h1>世界在哪裡製造晶片？</h1>
+        <p class="subtitle">
+          繪製全球半導體產業地圖——從六個關鍵國家／地區與跨國企業合作，看懂半導體供應鏈的專業分工與相互依賴。
+        </p>
+      </div>
+      <nav class="header-nav" aria-label="頁面區域導覽">
+        <a href="#map-section">互動地圖</a>
+        <a href="#supply-chain">產業鏈架構</a>
+        <a href="#methodology">研究與來源說明</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要互動區：左側世界地圖 + 右側資訊面板 -->
+  <main id="main-content" class="container workspace">
+    <!-- 左側／中央：互動式世界地圖 -->
+    <section id="map-section" class="map-card" aria-labelledby="map-heading">
+      <div class="map-toolbar">
+        <div class="map-title-group">
+          <h2 id="map-heading">全球半導體供應鏈地圖</h2>
+          <p class="map-subtitle">研究範圍限定：美國、荷蘭、德國、日本、韓國、臺灣</p>
+        </div>
+
+        <!-- 區域快速聚焦與縮放控制 -->
+        <div class="map-controls" role="toolbar" aria-label="地圖視角與縮放控制">
+          <div class="control-group" role="group" aria-label="區域快速聚焦">
+            <button type="button" class="ctrl-btn is-active" data-preset="global">全球</button>
+            <button type="button" class="ctrl-btn" data-preset="europe">歐洲</button>
+            <button type="button" class="ctrl-btn" data-preset="asia">東亞</button>
+            <button type="button" class="ctrl-btn" data-preset="americas">北美</button>
+          </div>
+          <div class="control-group" role="group" aria-label="地圖縮放">
+            <button type="button" class="ctrl-btn ctrl-icon" id="zoom-in-btn" aria-label="放大地圖">＋</button>
+            <button type="button" class="ctrl-btn ctrl-icon" id="zoom-out-btn" aria-label="縮小地圖">－</button>
+            <button type="button" class="ctrl-btn" id="zoom-reset-btn" aria-label="重置地圖視角">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 六個研究地區快速切換列（方便手機點擊與鍵盤瀏覽） -->
+      <div class="quick-country-bar" role="group" aria-label="快速選擇六個研究國家或地區" id="country-quick-list">
+        <!-- 由 app.js 動態產生六個國家按鈕 -->
+      </div>
+
+      <!-- SVG 互動地圖畫布 -->
+      <div class="map-viewport" id="map-viewport">
+        <svg
+          id="world-map-svg"
+          class="world-map-svg"
+          viewBox="0 0 1100 540"
+          role="img"
+          aria-labelledby="svg-map-title svg-map-desc"
+        >
+          <title id="svg-map-title">全球半導體產業互動世界地圖</title>
+          <desc id="svg-map-desc">
+            太平洋居中之世界地圖，標示美國、荷蘭、德國、日本、韓國、臺灣六個半導體產業關鍵地區，並繪製四條跨國企業供應與合作關係連線。
+          </desc>
+          <defs id="map-defs">
+            <!-- 各條供應鏈連線專屬顏色的箭頭標記將由 app.js 動態產生，確保所有瀏覽器相容 -->
+          </defs>
+
+          <!-- 所有地圖圖層集中在這個群組中，方便一起縮放與拖曳 -->
+          <g id="map-viewport-group">
+            <g id="layer-ocean" aria-hidden="true"></g>
+            <g id="layer-graticule" aria-hidden="true"></g>
+            <g id="layer-background-land" aria-hidden="true"></g>
+            <g id="layer-focus-countries"></g>
+            <g id="layer-relations"></g>
+            <g id="layer-markers"></g>
+          </g>
+        </svg>
+
+        <!-- 懸停提示框（由 JS 控制位置與顯示） -->
+        <div class="map-tooltip" id="map-tooltip" role="tooltip" hidden></div>
+
+        <!-- 視角縮放倍率顯示 -->
+        <div class="zoom-readout" id="zoom-readout" aria-live="off">100%</div>
+      </div>
+
+      <!-- 地圖下方操作與研究提醒 -->
+      <div class="map-footnote">
+        <p class="map-tip">操作提示：點擊國家標記或彩色弧線查看詳情；可使用滾輪縮放、拖曳平移，或點擊上方「歐洲／東亞」按鈕放大檢視相鄰國家。</p>
+        <p class="map-disclaimer">
+          <strong>圖例說明：</strong>地圖連線僅代表跨國產業供應或合作關係，不代表實際貨物運輸路線。
+        </p>
+      </div>
+
+      <!-- 跨國供應鏈連線快速選單 -->
+      <div class="relation-strip" aria-labelledby="relation-strip-heading">
+        <div class="relation-strip-header">
+          <h3 id="relation-strip-heading">第一版跨國供應鏈關係（點擊檢視合作詳情）</h3>
+        </div>
+        <div class="relation-pill-grid" id="relation-quick-list">
+          <!-- 由 app.js 動態產生四條跨國關係卡片按鈕 -->
+        </div>
+      </div>
+
+      <!-- 標記圖例 -->
+      <div class="map-legend" aria-label="地圖標記與線條圖例">
+        <div class="legend-items" id="map-legend-list">
+          <!-- 由 app.js 動態產生六種角色標記圖例 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：國家／跨國供應鏈資訊面板 -->
+    <aside class="info-panel" id="info-panel" aria-live="polite" aria-labelledby="panel-heading">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <span class="panel-mode-tag" id="panel-mode-tag">探索導覽</span>
+          <button type="button" class="panel-reset-btn" id="panel-overview-btn" hidden>回到總覽</button>
+        </div>
+        <h2 id="panel-heading" class="panel-title">歡迎探索全球半導體產業地圖</h2>
+        <p class="panel-subtitle" id="panel-subtitle">點擊地圖上的任一國家標記或跨國供應鏈連線，即可閱讀結構化研究資訊。</p>
+      </div>
+
+      <div class="panel-body" id="panel-body">
+        <!-- 預設總覽與動態內容由 app.js 渲染 -->
+      </div>
+    </aside>
+  </main>
+
+  <!-- 下方區域：半導體產業鏈介紹（上游、中游、下游） -->
+  <section id="supply-chain" class="container chain-section" aria-labelledby="chain-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="chain-heading">半導體產業鏈簡介</h2>
+        <p class="section-desc">
+          一顆微小的晶片從設計到完工，需要跨越上游工具材料、中游晶圓製造與下游封裝測試／記憶體整合三大階段。點擊各階段的國家標籤，可直接在地圖上查看該國角色。
+        </p>
+      </div>
+      <p class="chain-note" id="chain-disclaimer-text">
+        註：這是方便理解的產業鏈分類，不代表每家企業只參與一個環節。
+      </p>
+    </div>
+
+    <div class="chain-flow" id="supply-chain-grid">
+      <!-- 由 app.js 動態產生上、中、下游卡片 -->
+    </div>
+  </section>
+
+  <!-- 頁尾：研究方法、資料正確性分級與地圖底圖來源 -->
+  <footer id="methodology" class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-block">
+        <h2>研究資料正確性分級說明</h2>
+        <p>本網站為教育與研究導向專案，堅持不捏造企業合作或未經證實的產業數據，並將內容清楚標示為以下狀態：</p>
+        <ul class="status-legend-list">
+          <li>
+            <span class="status-pill status-confirmed">已確認事實</span>
+            依據企業官方網站、年報、SEC 申報文件（Form 10-K／20-F）或官方新聞室公告核對。
+          </li>
+          <li>
+            <span class="status-pill status-draft">合理推論</span>
+            依據已確認之產業分工結構與官方風險揭露所整理之邏輯推論。
+          </li>
+          <li>
+            <span class="status-pill status-pending">待查證</span>
+            官方未公開單一細節（如個別市占口徑差異或未簽署揭露之雙邊供應關係），不自行編造補完。
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-block">
+        <h2>地圖與專案資訊</h2>
+        <dl class="footer-meta-list">
+          <div>
+            <dt>底圖資料來源</dt>
+            <dd>
+              <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">
+                Natural Earth（50m 公有領域地理資料集）
+              </a>
+              ，經預先投影為靜態 SVG，無須依賴外部圖磚伺服器。
+            </dd>
+          </div>
+          <div>
+            <dt>投影方式</dt>
+            <dd>Natural Earth I 偽圓柱投影（太平洋居中），讓歐洲、東亞與北美之間的供應鏈連線更清晰。</dd>
+          </div>
+          <div>
+            <dt>開發階段</dt>
+            <dd>第三階段：優化資訊層級與閱讀體驗，加入一句話重點標記卡、關鍵字加粗與漸進式折疊細節，並調整手機版橫向滑動列與返回地圖操作。</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 依順序載入：1. 地圖幾何資料 -> 2. 研究內容資料 -> 3. 互動控制程式 -->
+  <script src="./world-map-data.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

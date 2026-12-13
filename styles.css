@@ -1,0 +1,1388 @@
+/* ==========================================================================
+   styles.css
+   全球半導體產業地圖樣式表
+   --------------------------------------------------------------------------
+   採用現代 CSS 架構（@layer 分層管理 + :root 設計變數），確保視覺乾淨、
+   低飽和度且具研究報告質感，並同時適配電腦與手機螢幕。
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, components, utilities;
+
+/* 1. 設計變數（色彩、字體、間距與圓角） */
+@layer tokens {
+  :root {
+    /* 淺色藍灰低飽和度配色 */
+    --bg-page: #f4f6f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #edf2f7;
+    --bg-ocean: #eaf1f8;
+    --bg-land: #dbe3ec;
+    --bg-land-stroke: #f7f9fc;
+
+    --text-primary: #1b2a3c;
+    --text-secondary: #4a5d73;
+    --text-muted: #697b8f;
+
+    --border-subtle: #d8e1eb;
+    --border-strong: #b8c7d8;
+
+    --accent-primary: #25587c;
+    --accent-primary-hover: #1c4461;
+    --accent-soft: #e3eef7;
+
+    /* 資料狀態標記色（低飽和度、高對比可讀） */
+    --status-confirmed-bg: #e5f3ee;
+    --status-confirmed-text: #1c5f4c;
+    --status-draft-bg: #ebf1f8;
+    --status-draft-text: #2c527a;
+    --status-pending-bg: #f8efe2;
+    --status-pending-text: #7c511a;
+
+    /* 陰影與圓角 */
+    --shadow-sm: 0 1px 2px rgb(20 38 58 / 0.06);
+    --shadow-md: 0 6px 20px rgb(20 38 58 / 0.08);
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    /* 字體與版面寬度 */
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --container-max: 1400px;
+  }
+}
+
+/* 2. 針對性元素重設（避免使用 * 全域重設） */
+@layer reset {
+  html {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure {
+    margin: 0;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: inherit;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+/* 3. 基礎排版與無障礙焦點樣式 */
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.65;
+    font-size: 0.96rem;
+    min-block-size: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--accent-primary);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--accent-primary-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  /* 鍵盤導覽可見焦點環（確保至少 3:1 對比度） */
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-start: -100px;
+    z-index: 100;
+    background: var(--accent-primary);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    inset-block-start: 0.75rem;
+  }
+}
+
+/* 4. 主要版面結構（Header、Workspace Grid、Footer） */
+@layer layout {
+  .container {
+    width: min(100% - 2rem, var(--container-max));
+    margin-inline: auto;
+  }
+
+  .site-header {
+    background: var(--bg-surface);
+    border-block-end: 1px solid var(--border-subtle);
+    padding-block: 1.15rem 1.25rem;
+  }
+
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .header-text {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-end: 0.45rem;
+  }
+
+  .site-header h1 {
+    font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .subtitle {
+    margin-block-start: 0.35rem;
+    color: var(--text-secondary);
+    font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
+    max-inline-size: 68ch;
+  }
+
+  .header-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .header-nav a {
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .header-nav a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+  }
+
+  /* 核心雙欄區：地圖為主（左），資訊面板為輔（右） */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding-block: 1.25rem 2rem;
+  }
+
+  @media (max-width: 1080px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* 5. 各元件樣式 */
+@layer components {
+  /* 頂部徽章 */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .badge-primary {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+  }
+
+  .badge-neutral {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+
+  /* 狀態標記藥丸 */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.52rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-confirmed {
+    background: var(--status-confirmed-bg);
+    color: var(--status-confirmed-text);
+  }
+
+  .status-draft {
+    background: var(--status-draft-bg);
+    color: var(--status-draft-text);
+  }
+
+  .status-pending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-text);
+  }
+
+  /* 地圖主卡片 */
+  .map-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-inline-size: 0;
+  }
+
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .map-title-group h2 {
+    font-size: 1.12rem;
+    color: var(--text-primary);
+  }
+
+  .map-subtitle {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .map-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .control-group {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .ctrl-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 0.34rem 0.62rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, scale 120ms ease;
+    min-block-size: 32px;
+  }
+
+  .ctrl-icon {
+    min-inline-size: 32px;
+    padding-inline: 0.45rem;
+    font-size: 0.95rem;
+  }
+
+  .ctrl-btn:hover:not(:disabled) {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .ctrl-btn:active:not(:disabled) {
+    scale: 0.96;
+  }
+
+  .ctrl-btn.is-active {
+    background: var(--accent-primary);
+    color: #ffffff;
+  }
+
+  /* 六國快速切換列 */
+  .quick-country-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .country-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, scale 120ms ease;
+  }
+
+  .country-chip:hover {
+    border-color: var(--chip-color, var(--accent-primary));
+    background: var(--bg-subtle);
+  }
+
+  .country-chip:active {
+    scale: 0.97;
+  }
+
+  .country-chip.is-selected {
+    background: var(--chip-color, var(--accent-primary));
+    border-color: var(--chip-color, var(--accent-primary));
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgb(20 38 58 / 0.16);
+  }
+
+  .country-chip-dot {
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+    background: var(--chip-color, var(--accent-primary));
+    flex-shrink: 0;
+  }
+
+  .country-chip.is-selected .country-chip-dot {
+    background: #ffffff;
+  }
+
+  /* SVG 地圖視窗 */
+  .map-viewport {
+    position: relative;
+    background: linear-gradient(180deg, #eff5fb 0%, #e4eef7 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 1100 / 540;
+    max-inline-size: 100%;
+    touch-action: none; /* 支援手機單指拖曳與雙指縮放 */
+    cursor: grab;
+    user-select: none;
+  }
+
+  .map-viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  .world-map-svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* SVG 圖層樣式 */
+  .map-globe-outline {
+    fill: var(--bg-ocean);
+    stroke: #c6d5e4;
+    stroke-width: 1.2;
+  }
+
+  .map-graticule {
+    fill: none;
+    stroke: #d2dfec;
+    stroke-width: 0.65;
+    stroke-dasharray: 3 4;
+  }
+
+  .map-land-bg {
+    fill: var(--bg-land);
+    stroke: var(--bg-land-stroke);
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .map-focus-country {
+    fill: #bfd2e5;
+    stroke: #ffffff;
+    stroke-width: 0.85;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition: fill 180ms ease, opacity 180ms ease;
+  }
+
+  .map-focus-country:hover {
+    fill: #9dbbd8;
+  }
+
+  .map-focus-country.is-selected {
+    fill: var(--country-color, #25587c);
+    fill-opacity: 0.78;
+    stroke: #ffffff;
+    stroke-width: 1.2;
+  }
+
+  .map-focus-country.is-related {
+    fill: var(--country-color, #25587c);
+    fill-opacity: 0.42;
+  }
+
+  /* 跨國供應鏈弧線 */
+  .relation-group {
+    cursor: pointer;
+  }
+
+  .relation-hit-area {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 18;
+    stroke-linecap: round;
+  }
+
+  .relation-arc {
+    fill: none;
+    stroke: var(--rel-color, #25587c);
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    opacity: 0.78;
+    transition: stroke-width 180ms ease, opacity 180ms ease;
+  }
+
+  .relation-arc.is-two-way {
+    stroke-dasharray: 7 4;
+  }
+
+  .relation-group:hover .relation-arc,
+  .relation-group:focus-visible .relation-arc {
+    stroke-width: 3.4;
+    opacity: 1;
+  }
+
+  .relation-group.is-selected .relation-arc {
+    stroke-width: 3.8;
+    opacity: 1;
+  }
+
+  .relation-group.is-dimmed .relation-arc {
+    opacity: 0.16;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .relation-group.is-selected .relation-arc {
+      stroke-dasharray: 8 5;
+      animation: flow-dash 1.6s linear infinite;
+    }
+
+    @keyframes flow-dash {
+      from {
+        stroke-dashoffset: 26;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+  }
+
+  /* 國家標記節點 */
+  .country-marker {
+    cursor: pointer;
+    transition: opacity 180ms ease;
+  }
+
+  .country-marker.is-dimmed {
+    opacity: 0.35;
+  }
+
+  .marker-halo {
+    fill: var(--marker-color, #25587c);
+    opacity: 0.18;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .country-marker:hover .marker-halo,
+  .country-marker:focus-visible .marker-halo,
+  .country-marker.is-selected .marker-halo {
+    opacity: 0.32;
+  }
+
+  .marker-shape {
+    fill: var(--marker-color, #25587c);
+    stroke: #ffffff;
+    stroke-width: 1.8;
+    transition: stroke-width 150ms ease;
+  }
+
+  .country-marker.is-selected .marker-shape {
+    stroke: #102438;
+    stroke-width: 2.2;
+  }
+
+  .marker-label-bg {
+    fill: rgb(255 255 255 / 0.92);
+    stroke: var(--border-subtle);
+    stroke-width: 0.9;
+  }
+
+  .country-marker.is-selected .marker-label-bg {
+    fill: var(--marker-color, #25587c);
+    stroke: #ffffff;
+  }
+
+  .marker-label-text {
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--text-primary);
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .country-marker.is-selected .marker-label-text {
+    fill: #ffffff;
+  }
+
+  /* 地圖浮動提示框與縮放讀數 */
+  .map-tooltip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 10;
+    background: rgb(23 37 54 / 0.94);
+    color: #ffffff;
+    padding: 0.45rem 0.68rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    max-inline-size: 240px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .map-tooltip strong {
+    display: block;
+    font-size: 0.84rem;
+    margin-block-end: 0.12rem;
+  }
+
+  .zoom-readout {
+    position: absolute;
+    inset-inline-end: 0.65rem;
+    inset-block-end: 0.65rem;
+    background: rgb(255 255 255 / 0.88);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 0.18rem 0.48rem;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  /* 地圖下方備註 */
+  .map-footnote {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .map-disclaimer {
+    color: var(--text-secondary);
+  }
+
+  /* 四條跨國連線快捷列 */
+  .relation-strip-header h3 {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-block-end: 0.5rem;
+  }
+
+  .relation-pill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 640px) {
+    .relation-pill-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .relation-card-btn {
+    text-align: start;
+    border: 1px solid var(--border-subtle);
+    border-inline-start: 4px solid var(--rel-color, var(--accent-primary));
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.72rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, scale 120ms ease;
+  }
+
+  .relation-card-btn:hover {
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .relation-card-btn:active {
+    scale: 0.98;
+  }
+
+  .relation-card-btn.is-selected {
+    background: var(--bg-surface);
+    border-color: var(--rel-color, var(--accent-primary));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--rel-color, #25587c) 22%, transparent);
+  }
+
+  .relation-card-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .relation-card-type {
+    font-size: 0.77rem;
+    color: var(--text-muted);
+  }
+
+  /* 圖例 */
+  .map-legend {
+    padding-block-start: 0.55rem;
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1rem;
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+  }
+
+  /* 右側資訊面板 */
+  .info-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - 2rem);
+    position: sticky;
+    inset-block-start: 1rem;
+    overflow: hidden;
+    min-inline-size: 0;
+  }
+
+  @media (max-width: 1080px) {
+    .info-panel {
+      position: static;
+      max-block-size: none;
+    }
+  }
+
+  .panel-header {
+    padding: 1.05rem 1.2rem 0.9rem;
+    border-block-end: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, #fafcfe 0%, #f3f7fb 100%);
+  }
+
+  .panel-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.38rem;
+  }
+
+  .panel-mode-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+    background: var(--accent-soft);
+    padding: 0.16rem 0.56rem;
+    border-radius: 999px;
+  }
+
+  .panel-reset-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .panel-reset-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+
+  .panel-title {
+    font-size: 1.22rem;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .panel-subtitle {
+    margin-block-start: 0.28rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+
+  .panel-body {
+    padding: 0.95rem 1.15rem 1.2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  /* 重點標記卡：讓使用者 3 秒內抓到核心重點 */
+  .key-takeaway-box {
+    background: linear-gradient(135deg, #eef5fb 0%, #f5f8fc 100%);
+    border: 1px solid #c9dced;
+    border-inline-start: 4px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.68rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .key-takeaway-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--accent-primary);
+  }
+
+  .key-takeaway-text {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  /* 原生 <details> 折疊區塊：保留完整資料但減少預設視覺疲勞 */
+  .panel-details {
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.72rem;
+  }
+
+  .panel-details summary {
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    user-select: none;
+  }
+
+  .panel-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .panel-details summary::after {
+    content: "展開 ▾";
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .panel-details[open] summary {
+    margin-block-end: 0.55rem;
+    padding-block-end: 0.42rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .panel-details[open] summary::after {
+    content: "收合 ▴";
+  }
+
+  /* 手機版回到地圖按鈕（桌機隱藏） */
+  .back-to-map-btn {
+    display: none;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--accent-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-align: center;
+  }
+
+  @media (max-width: 1080px) {
+    .back-to-map-btn {
+      display: block;
+    }
+  }
+
+  /* 資訊面板內部的結構化章節（所有國家共用一致版型） */
+  .panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    padding-block-end: 0.85rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .panel-section:last-child {
+    border-block-end: none;
+    padding-block-end: 0;
+  }
+
+  .panel-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .panel-section h3 {
+    font-size: 0.94rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .section-num {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    color: var(--accent-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .panel-text {
+    font-size: 0.89rem;
+    color: var(--text-secondary);
+  }
+
+  .panel-list {
+    padding-inline-start: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  /* 標籤列 */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .info-tag {
+    font-size: 0.77rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+
+  /* 代表企業卡片 */
+  .company-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .company-card {
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.62rem 0.78rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .company-role-pill {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    background: var(--accent-soft);
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .company-business-summary {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .company-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .company-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .company-country {
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .company-dl {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.84rem;
+  }
+
+  .company-dl-row {
+    display: grid;
+    grid-template-columns: 4.8em minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .company-dl dt {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .company-dl dd {
+    color: var(--text-secondary);
+  }
+
+  /* 面板內可點擊的跨國合作按鈕 */
+  .inline-relation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-block-start: 0.2rem;
+  }
+
+  .inline-relation-btn {
+    text-align: start;
+    border: 1px solid var(--border-subtle);
+    border-inline-start: 3.5px solid var(--rel-color, var(--accent-primary));
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.7rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .inline-relation-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-primary);
+  }
+
+  .inline-relation-btn strong {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+  }
+
+  .inline-relation-btn span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .inline-jump-chip {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--accent-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .inline-jump-chip:hover {
+    background: var(--accent-soft);
+  }
+
+  /* 資料來源清單 */
+  .source-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .source-item {
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.68rem;
+    font-size: 0.82rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .source-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+  }
+
+  /* 提醒方塊 */
+  .callout-box {
+    background: var(--bg-subtle);
+    border-inline-start: 3.5px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.68rem 0.82rem;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  .callout-box strong {
+    color: var(--text-primary);
+  }
+
+  /* 預設總覽引導卡片 */
+  .overview-goals {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .overview-goals li {
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.75rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+
+  .overview-goals strong {
+    color: var(--text-primary);
+  }
+
+  /* 下方：半導體產業鏈簡介 */
+  .chain-section {
+    padding-block: 0.5rem 2.5rem;
+  }
+
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    margin-block-end: 1rem;
+  }
+
+  .section-heading h2 {
+    font-size: 1.25rem;
+    color: var(--text-primary);
+  }
+
+  .section-desc {
+    margin-block-start: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-inline-size: 64ch;
+  }
+
+  .chain-note {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .chain-flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+    position: relative;
+  }
+
+  @media (max-width: 900px) {
+    .chain-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .chain-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-block-start: 4px solid var(--tier-color, var(--accent-primary));
+    border-radius: var(--radius-md);
+    padding: 1.05rem 1.15rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    position: relative;
+  }
+
+  .chain-card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .chain-stage-title {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+  }
+
+  .chain-stage-en {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tier-color, var(--accent-primary));
+  }
+
+  .chain-stage-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-block-start: -0.45rem;
+  }
+
+  .chain-item-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .chain-item-list li {
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.58rem 0.72rem;
+  }
+
+  .chain-item-list strong {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    margin-block-end: 0.14rem;
+  }
+
+  .chain-item-list p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .chain-country-footer {
+    margin-block-start: auto;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* 頁尾 */
+  .site-footer {
+    background: var(--bg-surface);
+    border-block-start: 1px solid var(--border-subtle);
+    padding-block: 1.75rem 2.25rem;
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.25rem;
+  }
+
+  @media (max-width: 780px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .footer-block h2 {
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-block-end: 0.5rem;
+  }
+
+  .status-legend-list {
+    list-style: none;
+    padding: 0;
+    margin-block-start: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .status-legend-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .footer-meta-list dt {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+  }
+
+  .footer-meta-list dd {
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+  }
+
+  /* 手機版細緻調整 */
+  @media (max-width: 640px) {
+    html,
+    body {
+      max-inline-size: 100%;
+      overflow-x: clip;
+    }
+
+    .container {
+      width: min(100vw - 1.25rem, var(--container-max));
+    }
+
+    .map-card {
+      padding: 0.85rem;
+    }
+
+    .quick-country-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-block-end: 0.25rem;
+      scrollbar-width: thin;
+    }
+
+    .country-chip {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+    }
+
+    .map-viewport {
+      aspect-ratio: 16 / 10;
+    }
+
+    .panel-header,
+    .panel-body {
+      padding-inline: 0.95rem;
+    }
+
+    .company-dl-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.08rem;
+    }
+  }
+}
