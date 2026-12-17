@@ -1,12 +1,11 @@
 /* ==========================================================================
    app.js
-   全球半導體產業地圖的互動控制程式（原生 JavaScript）
+   全球半導體產業地圖的互動控制程式（v0.4 精簡互動版）
    --------------------------------------------------------------------------
-   這支程式負責把 world-map-data.js（地圖形狀）與 data.js（研究內容）結合起來：
-   1. 繪製 SVG 世界地圖、六個研究國家標記與四條跨國供應鏈弧線
-   2. 處理地圖的縮放（滾輪／按鈕／雙指）與拖曳平移
-   3. 處理點擊國家或連線後的畫面高亮與右側資訊面板更新
-   4. 動態產生下方的半導體產業鏈（上、中、下游）互動區塊
+   結合三大減壓設計：
+   1. 全幅世界地圖預設展開，圖例與連線列表收納於「ⓘ 圖例與連線」氣泡中
+   2. 右側資訊側欄採滑出式抽屜設計（點擊國家／連線，或滑鼠移至右側邊緣即展開）
+   3. 國家側欄內部切分為 3 個分頁籤（產業定位／代表企業／合作與來源），減少視覺疲勞
    ========================================================================== */
 
 (function () {
@@ -22,11 +21,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     應用程式狀態（記錄目前選取的項目與地圖縮放位置）
+     應用程式狀態
      ------------------------------------------------------------------------ */
   const state = {
     selectedType: "overview", // "overview" | "country" | "relation"
     selectedId: null,
+    activeView: "map", // "map" | "chain" | "sources"
+    activeCountryTab: "positioning", // "positioning" | "companies" | "cooperation"
+    isDrawerOpen: false,
     activePreset: "global",
     transform: {
       scale: 1,
@@ -35,7 +37,7 @@
     },
   };
 
-  /* 預設聚焦視角（方便一次看清相鄰國家，例如荷蘭與德國、臺灣與日韓） */
+  /* 預設聚焦視角 */
   const VIEW_PRESETS = {
     global: { scale: 1, cx: 550, cy: 270 },
     europe: { scale: 4.2, cx: 175, cy: 122 },
@@ -43,7 +45,7 @@
     americas: { scale: 2.15, cx: 855, cy: 162 },
   };
 
-  /* 狀態標籤中文對照（區分已確認事實、合理推論、待查證） */
+  /* 狀態標籤中文對照 */
   const STATUS_META = {
     confirmed: { label: "已確認事實", className: "status-confirmed" },
     inferred: { label: "合理推論", className: "status-draft" },
@@ -51,7 +53,7 @@
     pending: { label: "待查證", className: "status-pending" },
   };
 
-  /* 取得頁面上的主要 DOM 元素 */
+  /* 取得 DOM 元素 */
   const els = {
     mapViewport: document.getElementById("map-viewport"),
     svg: document.getElementById("world-map-svg"),
@@ -68,7 +70,12 @@
     countryQuickList: document.getElementById("country-quick-list"),
     relationQuickList: document.getElementById("relation-quick-list"),
     legendList: document.getElementById("map-legend-list"),
+    legendToggleBtn: document.getElementById("legend-toggle-btn"),
+    legendPopover: document.getElementById("legend-popover"),
+    legendCloseBtn: document.getElementById("legend-close-btn"),
+    drawerTrigger: document.getElementById("drawer-edge-trigger"),
     panel: document.getElementById("info-panel"),
+    panelCloseBtn: document.getElementById("panel-close-btn"),
     panelModeTag: document.getElementById("panel-mode-tag"),
     panelOverviewBtn: document.getElementById("panel-overview-btn"),
     panelHeading: document.getElementById("panel-heading"),
@@ -80,7 +87,7 @@
     zoomResetBtn: document.getElementById("zoom-reset-btn"),
   };
 
-  /* 工具函式：建立 SVG 元素 */
+  /* 工具函式 */
   function createSvgEl(tag, attrs = {}) {
     const el = document.createElementNS(SVG_NS, tag);
     for (const [key, value] of Object.entries(attrs)) {
@@ -89,7 +96,6 @@
     return el;
   }
 
-  /* 工具函式：防止文字內容被當成 HTML 標籤執行（安全跳脫） */
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -99,13 +105,11 @@
       .replace(/'/g, "&#39;");
   }
 
-  /* 工具函式：產生資料驗證狀態藥丸 HTML */
   function renderStatusBadge(statusKey) {
     const meta = STATUS_META[statusKey] || STATUS_META.pending;
     return `<span class="status-pill ${meta.className}">${escapeHtml(meta.label)}</span>`;
   }
 
-  /* 工具函式：將「關鍵字：說明」或「【標記】說明」的前半段加粗，讓重點一眼可掃描 */
   function formatScannableText(text) {
     const safe = escapeHtml(text);
     const bracketMatch = safe.match(/^(【[^】]+】)(.*)$/);
@@ -119,16 +123,6 @@
     return safe;
   }
 
-  /* 工具函式：手機版面板底部「回到地圖」按鈕 */
-  function attachBackToMapHandler(container) {
-    const btn = container.querySelector("[data-back-to-map]");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      document.getElementById("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
-
-  /* 依不同產業角色產生六種可辨識的 SVG 幾何標記形狀 */
   function createMarkerShape(shape, size = 7.5) {
     switch (shape) {
       case "diamond":
@@ -185,10 +179,43 @@
   }
 
   /* ========================================================================
-     一、繪製 SVG 世界地圖、六國標記與四條跨國供應鏈連線
+     一、滑出式右側側欄與圖例氣泡控制
+     ======================================================================== */
+  function openDrawer() {
+    state.isDrawerOpen = true;
+    els.panel.classList.add("is-open");
+    els.panel.removeAttribute("inert");
+    els.drawerTrigger.classList.add("is-hidden");
+    els.drawerTrigger.setAttribute("aria-expanded", "true");
+  }
+
+  function closeDrawer() {
+    state.isDrawerOpen = false;
+    els.panel.classList.remove("is-open");
+    els.panel.setAttribute("inert", "");
+    els.drawerTrigger.classList.remove("is-hidden");
+    els.drawerTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  function openLegendPopover() {
+    els.legendPopover.hidden = false;
+    els.legendToggleBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeLegendPopover() {
+    els.legendPopover.hidden = true;
+    els.legendToggleBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleLegendPopover() {
+    if (els.legendPopover.hidden) openLegendPopover();
+    else closeLegendPopover();
+  }
+
+  /* ========================================================================
+     二、繪製 SVG 世界地圖、六國標記與四條跨國供應鏈連線
      ======================================================================== */
   function renderMap() {
-    // 1. 海洋輪廓與經緯線網格
     els.layerOcean.appendChild(
       createSvgEl("path", {
         d: MAP_DATA.globeOutline,
@@ -203,7 +230,6 @@
       })
     );
 
-    // 2. 其他背景陸地
     els.layerBgLand.appendChild(
       createSvgEl("path", {
         d: MAP_DATA.backgroundLand,
@@ -211,7 +237,7 @@
       })
     );
 
-    // 3. 六個研究國家／地區的精細地理輪廓
+    // 六個研究國家輪廓
     for (const [countryId, pathData] of Object.entries(MAP_DATA.focusCountries)) {
       const country = APP_DATA.countries[countryId];
       if (!country || !pathData) continue;
@@ -230,16 +256,14 @@
         selectCountry(countryId, { scrollMobile: true });
       });
 
-      pathEl.addEventListener("pointerenter", (e) => {
-        showTooltip(e, country.name, country.tagline);
-      });
+      pathEl.addEventListener("pointerenter", (e) => showTooltip(e, country.name, country.tagline));
       pathEl.addEventListener("pointermove", moveTooltip);
       pathEl.addEventListener("pointerleave", hideTooltip);
 
       els.layerFocus.appendChild(pathEl);
     }
 
-    // 4. 四條跨國供應鏈弧線（為每條線建立專屬顏色箭頭，確保各瀏覽器相容）
+    // 四條跨國供應鏈弧線
     for (const rel of APP_DATA.relations) {
       const fromPt = MAP_DATA.markers[rel.from];
       const toPt = MAP_DATA.markers[rel.to];
@@ -274,7 +298,6 @@
         els.mapDefs.appendChild(startMarker);
       }
 
-      // 計算二次貝茲曲線的控制點，讓每條弧線自然彎曲且彼此不重疊
       const midX = (fromPt.x + toPt.x) / 2 + (rel.arcOffset?.dx || 0);
       const midY = (fromPt.y + toPt.y) / 2 + (rel.arcOffset?.dy || 0);
       const arcD = `M ${fromPt.x} ${fromPt.y} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${toPt.x} ${toPt.y}`;
@@ -288,33 +311,23 @@
         style: `--rel-color: ${rel.color}`,
       });
 
-      // 透明加寬感應區（讓滑鼠與手機手指更容易點到弧線）
-      const hitPath = createSvgEl("path", {
-        d: arcD,
-        class: "relation-hit-area",
-      });
-
-      // 實際顯示的弧線與方向箭頭
+      const hitPath = createSvgEl("path", { d: arcD, class: "relation-hit-area" });
       const arcAttrs = {
         d: arcD,
         class: rel.direction === "two-way" ? "relation-arc is-two-way" : "relation-arc",
         "marker-end": `url(#${endMarkerId})`,
       };
-      if (startMarkerId) {
-        arcAttrs["marker-start"] = `url(#${startMarkerId})`;
-      }
+      if (startMarkerId) arcAttrs["marker-start"] = `url(#${startMarkerId})`;
       const arcPath = createSvgEl("path", arcAttrs);
 
       group.appendChild(hitPath);
       group.appendChild(arcPath);
 
-      const activateRelation = (e) => {
+      group.addEventListener("click", (e) => {
         if (didDragRecently) return;
         e.stopPropagation();
         selectRelation(rel.id, { scrollMobile: true });
-      };
-
-      group.addEventListener("click", activateRelation);
+      });
       group.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -322,16 +335,14 @@
         }
       });
 
-      group.addEventListener("pointerenter", (e) => {
-        showTooltip(e, rel.name, `${rel.relationType}（點擊檢視詳情）`);
-      });
+      group.addEventListener("pointerenter", (e) => showTooltip(e, rel.name, `${rel.relationType}（點擊檢視）`));
       group.addEventListener("pointermove", moveTooltip);
       group.addEventListener("pointerleave", hideTooltip);
 
       els.layerRelations.appendChild(group);
     }
 
-    // 5. 六個研究國家／地區的互動標記與標籤
+    // 六個國家標記與名稱標籤
     for (const country of Object.values(APP_DATA.countries)) {
       const pt = MAP_DATA.markers[country.id];
       const role = APP_DATA.roleCategories[country.roleKey];
@@ -347,25 +358,10 @@
         style: `--marker-color: ${role.color}`,
       });
 
-      // 內部群組會隨地圖縮放適度反向縮放，讓標記在放大歐洲或東亞時依然精細不遮擋
-      const innerGroup = createSvgEl("g", {
-        class: "country-marker-inner",
-      });
-
-      // 外圈柔和光暈（同時增加觸控點擊範圍）
-      innerGroup.appendChild(
-        createSvgEl("circle", {
-          class: "marker-halo",
-          cx: 0,
-          cy: 0,
-          r: 14,
-        })
-      );
-
-      // 不同形狀的國家標記
+      const innerGroup = createSvgEl("g", { class: "country-marker-inner" });
+      innerGroup.appendChild(createSvgEl("circle", { class: "marker-halo", cx: 0, cy: 0, r: 14 }));
       innerGroup.appendChild(createMarkerShape(role.shape, 7.2));
 
-      // 國家中文名稱膠囊標籤
       const lx = country.labelOffset?.dx || 0;
       const ly = country.labelOffset?.dy || -20;
       const labelWidth = Math.max(40, country.name.length * 14 + 14);
@@ -381,11 +377,7 @@
         })
       );
 
-      const labelText = createSvgEl("text", {
-        class: "marker-label-text",
-        x: lx,
-        y: ly,
-      });
+      const labelText = createSvgEl("text", { class: "marker-label-text", x: lx, y: ly });
       labelText.textContent = country.name;
       innerGroup.appendChild(labelText);
 
@@ -404,9 +396,7 @@
         }
       });
 
-      markerGroup.addEventListener("pointerenter", (e) => {
-        showTooltip(e, `${country.name}（${country.englishName}）`, country.tagline);
-      });
+      markerGroup.addEventListener("pointerenter", (e) => showTooltip(e, `${country.name}（${country.englishName}）`, country.tagline));
       markerGroup.addEventListener("pointermove", moveTooltip);
       markerGroup.addEventListener("pointerleave", hideTooltip);
 
@@ -415,10 +405,9 @@
   }
 
   /* ========================================================================
-     二、繪製快捷按鈕、跨國連線清單、圖例與下方產業鏈介紹
+     三、快捷列、圖例氣泡與下方產業鏈分頁
      ======================================================================== */
   function renderQuickControls() {
-    // 六國快捷按鈕
     const countryOrder = ["us", "nl", "de", "jp", "kr", "tw"];
     countryOrder.forEach((id) => {
       const country = APP_DATA.countries[id];
@@ -433,7 +422,6 @@
       els.countryQuickList.appendChild(btn);
     });
 
-    // 四條跨國連線快捷卡片
     APP_DATA.relations.forEach((rel) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -444,18 +432,20 @@
         <span class="relation-card-title">${escapeHtml(rel.name)}</span>
         <span class="relation-card-type">${escapeHtml(rel.relationType)}</span>
       `;
-      btn.addEventListener("click", () => selectRelation(rel.id, { scrollMobile: true }));
+      btn.addEventListener("click", () => {
+        closeLegendPopover();
+        selectRelation(rel.id, { scrollMobile: true });
+      });
       els.relationQuickList.appendChild(btn);
     });
 
-    // 地圖角色標記圖例（搭配實際對應的迷你 SVG 形狀）
     Object.values(APP_DATA.roleCategories).forEach((cat) => {
       const item = document.createElement("span");
       item.className = "legend-item";
 
       const iconSvg = createSvgEl("svg", {
-        width: 16,
-        height: 16,
+        width: 15,
+        height: 15,
         viewBox: "-10 -10 20 20",
         "aria-hidden": "true",
       });
@@ -473,14 +463,13 @@
       els.legendList.appendChild(item);
     });
 
-    // 補充單向／雙向線條圖例
     const lineLegend = document.createElement("span");
     lineLegend.className = "legend-item";
     lineLegend.innerHTML = `
-      <svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true">
-        <line x1="2" y1="6" x2="24" y2="6" stroke="#4a5d73" stroke-width="2" stroke-dasharray="5 3"></line>
+      <svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true">
+        <line x1="2" y1="6" x2="22" y2="6" stroke="#4a5d73" stroke-width="2" stroke-dasharray="5 3"></line>
       </svg>
-      <span>虛線雙箭頭：雙向協作與供應關係</span>
+      <span>虛線雙箭頭：雙向協作與供應</span>
     `;
     els.legendList.appendChild(lineLegend);
   }
@@ -525,18 +514,57 @@
       els.supplyChainGrid.appendChild(card);
     });
 
-    // 綁定產業鏈卡片中的國家跳轉按鈕
     els.supplyChainGrid.querySelectorAll("[data-jump-country]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const cid = btn.dataset.jumpCountry;
-        selectCountry(cid, { scrollMobile: false });
-        document.getElementById("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        switchMainView("map");
+        selectCountry(cid, { scrollMobile: true });
+      });
+    });
+  }
+
+  function switchMainView(viewName) {
+    state.activeView = viewName;
+    document.querySelectorAll(".nav-tab[data-view]").forEach((btn) => {
+      const active = btn.dataset.view === viewName;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    const viewMap = {
+      map: document.getElementById("view-map"),
+      chain: document.getElementById("view-chain"),
+      sources: document.getElementById("view-sources"),
+    };
+    for (const [key, section] of Object.entries(viewMap)) {
+      if (section) section.hidden = key !== viewName;
+    }
+
+    if (viewName !== "map") {
+      closeLegendPopover();
+    }
+  }
+
+  function setupTopNavTabs() {
+    const navTabs = Array.from(document.querySelectorAll(".nav-tab[data-view]"));
+    navTabs.forEach((btn, idx) => {
+      btn.addEventListener("click", () => switchMainView(btn.dataset.view));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          const next = navTabs[(idx + 1) % navTabs.length];
+          next.focus();
+          switchMainView(next.dataset.view);
+        } else if (e.key === "ArrowLeft") {
+          const prev = navTabs[(idx - 1 + navTabs.length) % navTabs.length];
+          prev.focus();
+          switchMainView(prev.dataset.view);
+        }
       });
     });
   }
 
   /* ========================================================================
-     三、右側資訊面板渲染（總覽 / 國家六大固定區塊 / 跨國供應鏈關係）
+     四、側欄渲染（探索總覽 / 三分頁籤國家面板 / 跨國關係面板）
      ======================================================================== */
   function renderOverviewPanel() {
     state.selectedType = "overview";
@@ -557,8 +585,8 @@
         <h3>三個快速看懂的方向</h3>
         <ul class="overview-goals">
           <li><strong>1. 六國各司其職：</strong>美國設計與設備、荷德微影與光學、日本材料與機台、韓國記憶體、臺灣晶圓代工與封測。</li>
-          <li><strong>2. 點連線看合作：</strong>地圖上 <strong>4 條彩色弧線</strong> 代表真實的跨國企業供應或分工關係（非實際貨運路線）。</li>
-          <li><strong>3. 地區放大更好點：</strong>荷蘭與德國、臺灣與日韓位置相近，建議點地圖上方「<strong>歐洲</strong>」或「<strong>東亞</strong>」按鈕放大檢視。</li>
+          <li><strong>2. 點連線看合作：</strong>地圖上 <strong>4 條彩色弧線</strong> 代表真實的跨國企業供應或分工關係（非貨運路線）。</li>
+          <li><strong>3. 地區放大更好點：</strong>荷德或日韓臺位置相近，建議用上方「<strong>歐洲</strong>」或「<strong>東亞</strong>」按鈕放大檢視。</li>
         </ul>
       </section>
 
@@ -572,46 +600,34 @@
           <span aria-hidden="true">前往 →</span>
         </button>
       </section>
-
-      <details class="panel-details">
-        <summary>查看研究範圍與地圖閱讀原則</summary>
-        <p class="panel-text">${escapeHtml(APP_DATA.projectMeta.scopeNote)}</p>
-        <p class="panel-text" style="margin-top: 0.45rem;">${escapeHtml(APP_DATA.projectMeta.lineDisclaimer)}</p>
-      </details>
-
-      <button type="button" class="back-to-map-btn" data-back-to-map>↑ 回到世界地圖</button>
     `;
 
     const demoBtn = document.getElementById("quick-start-demo");
     if (demoBtn) {
       demoBtn.addEventListener("click", () => selectRelation("us-tw-foundry", { scrollMobile: false }));
     }
-    attachBackToMapHandler(els.panelBody);
 
     updateMapHighlights();
   }
 
-  /* 國家資訊面板：保留 6 項固定版型，並透過重點標記與折疊收納減少視覺疲勞 */
+  /* 國家資訊面板：採用 3 分頁籤（產業定位 / 代表企業 / 合作與來源），大幅降低單頁文字密度 */
   function renderCountryPanel(countryId) {
     const country = APP_DATA.countries[countryId];
     if (!country) return;
 
-    els.panelModeTag.textContent = `國家／地區檔案・${country.englishName}`;
+    els.panelModeTag.textContent = `國家檔案・${country.englishName}`;
     els.panelOverviewBtn.hidden = false;
     els.panelHeading.textContent = country.name;
     els.panelSubtitle.textContent = country.tagline;
 
-    // 產業鏈角色標籤
     const stageTags = country.chainStages
       .map((s) => `<span class="info-tag">${escapeHtml(s)}</span>`)
       .join("");
 
-    // 2. 產業定位重點（自動加粗關鍵字）
     const posHighlights = country.positioning.highlights
       .map((item) => `<li>${formatScannableText(item)}</li>`)
       .join("");
 
-    // 3. 代表企業卡片（精簡版型：名稱 + 國家 + 角色徽章 + 簡明業務）
     const companiesHtml = country.companies
       .map(
         (comp) => `
@@ -626,7 +642,6 @@
       )
       .join("");
 
-    // 4. 國際合作關係（優先顯示可互動連線按鈕，背景文字收進折疊區）
     const relatedRels = country.cooperationSummary.relationIds
       .map((rid) => APP_DATA.relations.find((r) => r.id === rid))
       .filter(Boolean);
@@ -646,19 +661,17 @@
                   <strong>${escapeHtml(rel.name)}</strong>
                   <span>${escapeHtml(rel.relationType)}</span>
                 </div>
-                <span aria-hidden="true">查看連線 →</span>
+                <span aria-hidden="true">查看 →</span>
               </button>`
             )
             .join("")}
         </div>`
       : `<div class="callout-box">第一版地圖暫未繪製未經具體公開合約佐證的跨國連線，不自行補畫未核實關係。</div>`;
 
-    // 5. 競爭優勢分析
     const advantagesHtml = country.advantages.points
       .map((pt) => `<li>${formatScannableText(pt)}</li>`)
       .join("");
 
-    // 6. 資料來源
     const sourcesHtml = country.sources
       .map(
         (src) => `
@@ -672,90 +685,143 @@
       )
       .join("");
 
+    const tab = state.activeCountryTab;
+
     els.panelBody.innerHTML = `
-      <!-- 一句話重點標記卡 -->
+      <!-- 一句話重點卡 -->
       <div class="key-takeaway-box">
         <span class="key-takeaway-label">一句話看懂${escapeHtml(country.name)}定位</span>
         <p class="key-takeaway-text">${escapeHtml(country.keySummary || country.tagline)}</p>
       </div>
 
-      <!-- 1. 基本概念 -->
-      <section class="panel-section">
-        <div class="panel-section-head">
-          <h3><span class="section-num">1</span>基本概念</h3>
-          ${renderStatusBadge(country.overview.status)}
-        </div>
-        <div class="tag-row">${stageTags}</div>
-        <details class="panel-details">
-          <summary>展開基本概念背景說明</summary>
-          <p class="panel-text">${escapeHtml(country.overview.text)}</p>
-        </details>
-      </section>
+      <!-- 3 個分頁切換按鈕 -->
+      <div class="panel-tabs" role="tablist" aria-label="${escapeHtml(country.name)}資訊分頁">
+        <button
+          type="button"
+          class="panel-tab-btn ${tab === "positioning" ? "is-active" : ""}"
+          role="tab"
+          data-ctab="positioning"
+          aria-selected="${tab === "positioning" ? "true" : "false"}"
+        >產業定位</button>
+        <button
+          type="button"
+          class="panel-tab-btn ${tab === "companies" ? "is-active" : ""}"
+          role="tab"
+          data-ctab="companies"
+          aria-selected="${tab === "companies" ? "true" : "false"}"
+        >代表企業 (${country.companies.length})</button>
+        <button
+          type="button"
+          class="panel-tab-btn ${tab === "cooperation" ? "is-active" : ""}"
+          role="tab"
+          data-ctab="cooperation"
+          aria-selected="${tab === "cooperation" ? "true" : "false"}"
+        >合作與來源</button>
+      </div>
 
-      <!-- 2. 產業定位 -->
-      <section class="panel-section">
-        <div class="panel-section-head">
-          <h3><span class="section-num">2</span>產業定位</h3>
-          ${renderStatusBadge(country.positioning.status)}
-        </div>
-        <ul class="panel-list">${posHighlights}</ul>
-      </section>
+      <!-- 分頁 1：產業定位（基本概念 + 產業定位 + 競爭優勢） -->
+      <div class="panel-tabpanel" role="tabpanel" data-cpanel="positioning" ${tab !== "positioning" ? "hidden" : ""}>
+        <section class="panel-section">
+          <div class="panel-section-head">
+            <h3>1. 基本概念與角色</h3>
+            ${renderStatusBadge(country.overview.status)}
+          </div>
+          <div class="tag-row">${stageTags}</div>
+          <details class="panel-details">
+            <summary>展開基本概念背景說明</summary>
+            <p class="panel-text">${escapeHtml(country.overview.text)}</p>
+          </details>
+        </section>
 
-      <!-- 3. 代表企業 -->
-      <section class="panel-section">
-        <div class="panel-section-head">
-          <h3><span class="section-num">3</span>代表企業（${country.companies.length} 家）</h3>
-          ${renderStatusBadge("confirmed")}
-        </div>
-        <div class="company-list">${companiesHtml}</div>
-      </section>
+        <section class="panel-section">
+          <div class="panel-section-head">
+            <h3>2. 產業定位重點</h3>
+            ${renderStatusBadge(country.positioning.status)}
+          </div>
+          <ul class="panel-list">${posHighlights}</ul>
+        </section>
 
-      <!-- 4. 國際合作關係 -->
-      <section class="panel-section">
-        <div class="panel-section-head">
-          <h3><span class="section-num">4</span>國際合作關係</h3>
-          ${renderStatusBadge(country.cooperationSummary.status)}
-        </div>
-        ${relatedRelsHtml}
-        <details class="panel-details">
-          <summary>展開國際合作詳細說明</summary>
-          <p class="panel-text">${escapeHtml(country.cooperationSummary.text)}</p>
-        </details>
-      </section>
+        <section class="panel-section">
+          <div class="panel-section-head">
+            <h3>5. 競爭優勢與風險分析</h3>
+            ${renderStatusBadge(country.advantages.status)}
+          </div>
+          <details class="panel-details">
+            <summary>展開競爭優勢分析（含事實／推論標記）</summary>
+            <ul class="panel-list">${advantagesHtml}</ul>
+          </details>
+        </section>
+      </div>
 
-      <!-- 5. 競爭優勢分析 -->
-      <section class="panel-section">
-        <div class="panel-section-head">
-          <h3><span class="section-num">5</span>競爭優勢分析</h3>
-          ${renderStatusBadge(country.advantages.status)}
-        </div>
-        <details class="panel-details">
-          <summary>展開競爭優勢與風險分析（含事實／推論標記）</summary>
-          <ul class="panel-list">${advantagesHtml}</ul>
-        </details>
-      </section>
+      <!-- 分頁 2：代表企業 -->
+      <div class="panel-tabpanel" role="tabpanel" data-cpanel="companies" ${tab !== "companies" ? "hidden" : ""}>
+        <section class="panel-section">
+          <div class="panel-section-head">
+            <h3>3. 代表企業（${country.companies.length} 家）</h3>
+            ${renderStatusBadge("confirmed")}
+          </div>
+          <div class="company-list">${companiesHtml}</div>
+        </section>
+      </div>
 
-      <!-- 6. 資料來源 -->
-      <section class="panel-section">
-        <div class="panel-section-head">
-          <h3><span class="section-num">6</span>資料來源</h3>
-        </div>
-        <details class="panel-details">
-          <summary>查看官方資料來源（共 ${country.sources.length} 筆）</summary>
+      <!-- 分頁 3：國際合作與資料來源 -->
+      <div class="panel-tabpanel" role="tabpanel" data-cpanel="cooperation" ${tab !== "cooperation" ? "hidden" : ""}>
+        <section class="panel-section">
+          <div class="panel-section-head">
+            <h3>4. 國際合作關係</h3>
+            ${renderStatusBadge(country.cooperationSummary.status)}
+          </div>
+          ${relatedRelsHtml}
+          <details class="panel-details">
+            <summary>展開國際合作詳細說明</summary>
+            <p class="panel-text">${escapeHtml(country.cooperationSummary.text)}</p>
+          </details>
+        </section>
+
+        <section class="panel-section">
+          <div class="panel-section-head">
+            <h3>6. 官方資料來源（${country.sources.length} 筆）</h3>
+          </div>
           <ul class="source-list">${sourcesHtml}</ul>
-        </details>
-      </section>
-
-      <button type="button" class="back-to-map-btn" data-back-to-map>↑ 回到世界地圖</button>
+        </section>
+      </div>
     `;
 
-    // 綁定面板內的跨國連線切換按鈕
-    els.panelBody.querySelectorAll("[data-open-relation]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectRelation(btn.dataset.openRelation, { scrollMobile: false });
+    // 綁定分頁切換與鍵盤左右鍵切換
+    const cTabBtns = Array.from(els.panelBody.querySelectorAll("[data-ctab]"));
+    const cTabPanels = Array.from(els.panelBody.querySelectorAll("[data-cpanel]"));
+
+    const activateCountryTab = (nextTab) => {
+      state.activeCountryTab = nextTab;
+      cTabBtns.forEach((b) => {
+        const active = b.dataset.ctab === nextTab;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      cTabPanels.forEach((p) => {
+        p.hidden = p.dataset.cpanel !== nextTab;
+      });
+      els.panelBody.scrollTop = 0;
+    };
+
+    cTabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => activateCountryTab(btn.dataset.ctab));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          const next = cTabBtns[(idx + 1) % cTabBtns.length];
+          next.focus();
+          activateCountryTab(next.dataset.ctab);
+        } else if (e.key === "ArrowLeft") {
+          const prev = cTabBtns[(idx - 1 + cTabBtns.length) % cTabBtns.length];
+          prev.focus();
+          activateCountryTab(prev.dataset.ctab);
+        }
       });
     });
-    attachBackToMapHandler(els.panelBody);
+
+    els.panelBody.querySelectorAll("[data-open-relation]").forEach((btn) => {
+      btn.addEventListener("click", () => selectRelation(btn.dataset.openRelation, { scrollMobile: false }));
+    });
 
     els.panelBody.scrollTop = 0;
   }
@@ -768,7 +834,7 @@
     const fromCountry = APP_DATA.countries[rel.from];
     const toCountry = APP_DATA.countries[rel.to];
 
-    els.panelModeTag.textContent = `跨國供應鏈關係・${rel.relationType}`;
+    els.panelModeTag.textContent = `跨國供應鏈・${rel.relationType}`;
     els.panelOverviewBtn.hidden = false;
     els.panelHeading.textContent = rel.name;
     els.panelSubtitle.textContent = `關係類型：${rel.relationType}`;
@@ -798,7 +864,7 @@
 
       <section class="panel-section">
         <div class="panel-section-head">
-          <h3>涉及國家／地區與企業</h3>
+          <h3>涉及國家與企業</h3>
           ${renderStatusBadge(rel.status)}
         </div>
         <div class="tag-row">
@@ -813,51 +879,37 @@
       </section>
 
       <section class="panel-section">
-        <h3>為什麼這兩個國家會出現在同一條供應鏈上？</h3>
+        <h3>為什麼會出現在同一條供應鏈上？</h3>
         <p class="panel-text">${escapeHtml(rel.importance)}</p>
       </section>
 
-      <section class="panel-section">
-        <h3>具體供應或合作內容</h3>
-        <details class="panel-details">
-          <summary>展開官方揭露合作細節</summary>
-          <p class="panel-text">${escapeHtml(rel.description)}</p>
-        </details>
-      </section>
-
-      <section class="panel-section">
-        <h3>資料來源與提醒</h3>
-        <details class="panel-details">
-          <summary>查看官方資料來源（共 ${rel.sources.length} 筆）</summary>
-          <ul class="source-list">${sourcesHtml}</ul>
-          <p class="panel-text" style="margin-top: 0.5rem;"><strong>提醒：</strong>${escapeHtml(APP_DATA.projectMeta.lineDisclaimer)}</p>
-        </details>
-      </section>
-
-      <button type="button" class="back-to-map-btn" data-back-to-map>↑ 回到世界地圖</button>
+      <details class="panel-details">
+        <summary>展開合作細節與官方來源（${rel.sources.length} 筆）</summary>
+        <p class="panel-text" style="margin-bottom: 0.55rem;">${escapeHtml(rel.description)}</p>
+        <ul class="source-list">${sourcesHtml}</ul>
+        <p class="panel-text" style="margin-top: 0.45rem;"><strong>提醒：</strong>${escapeHtml(APP_DATA.projectMeta.lineDisclaimer)}</p>
+      </details>
     `;
 
     els.panelBody.querySelectorAll("[data-open-country]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectCountry(btn.dataset.openCountry, { scrollMobile: false });
-      });
+      btn.addEventListener("click", () => selectCountry(btn.dataset.openCountry, { scrollMobile: false }));
     });
-    attachBackToMapHandler(els.panelBody);
 
     els.panelBody.scrollTop = 0;
   }
 
   /* ========================================================================
-     四、選取控制與視覺高亮同步
+     五、選取控制與視覺高亮同步
      ======================================================================== */
   function selectCountry(countryId, options = {}) {
     state.selectedType = "country";
     state.selectedId = countryId;
     renderCountryPanel(countryId);
     updateMapHighlights();
+    openDrawer();
 
-    if (options.scrollMobile && window.matchMedia("(max-width: 1080px)").matches) {
-      els.panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (options.scrollMobile && window.matchMedia("(max-width: 960px)").matches) {
+      els.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
@@ -866,9 +918,10 @@
     state.selectedId = relationId;
     renderRelationPanel(relationId);
     updateMapHighlights();
+    openDrawer();
 
-    if (options.scrollMobile && window.matchMedia("(max-width: 1080px)").matches) {
-      els.panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (options.scrollMobile && window.matchMedia("(max-width: 960px)").matches) {
+      els.panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
@@ -879,7 +932,6 @@
     const chipEls = els.countryQuickList.querySelectorAll(".country-chip");
     const relCardEls = els.relationQuickList.querySelectorAll(".relation-card-btn");
 
-    // 清除既有狀態
     focusEls.forEach((el) => el.classList.remove("is-selected", "is-related"));
     markerEls.forEach((el) => el.classList.remove("is-selected", "is-dimmed"));
     relEls.forEach((el) => el.classList.remove("is-selected", "is-dimmed"));
@@ -945,7 +997,7 @@
   }
 
   /* ========================================================================
-     五、地圖縮放與拖曳互動（支援滑鼠滾輪、拖曳、觸控雙指與按鈕控制）
+     六、地圖縮放、拖曳與右側邊緣滑鼠感應展開
      ======================================================================== */
   const MIN_SCALE = 1;
   const MAX_SCALE = 5.5;
@@ -956,7 +1008,6 @@
     const h = MAP_DATA.viewBox.height;
     const s = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale));
 
-    // 限制平移範圍，避免地圖被拖到完全看不見
     const minTx = w * (1 - s) - 80;
     const maxTx = 80;
     const minTy = h * (1 - s) - 60;
@@ -976,11 +1027,15 @@
     els.viewportGroup.setAttribute("transform", `translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${scale.toFixed(3)})`);
     els.zoomReadout.textContent = `${Math.round(scale * 100)}%`;
 
-    // 放大時適度縮小標記與標籤倍率，讓相鄰國家（如荷蘭與德國）清晰分開
     const markerCounterScale = 1 / Math.pow(scale, 0.58);
     els.layerMarkers.querySelectorAll(".country-marker-inner").forEach((inner) => {
       inner.setAttribute("transform", `scale(${markerCounterScale.toFixed(3)})`);
     });
+  }
+
+  function clearPresetActiveState() {
+    state.activePreset = null;
+    document.querySelectorAll("[data-preset]").forEach((btn) => btn.classList.remove("is-active"));
   }
 
   function focusPreset(presetName) {
@@ -1010,11 +1065,6 @@
     applyTransform({ scale: nextScale, tx: nextTx, ty: nextTy });
   }
 
-  function clearPresetActiveState() {
-    state.activePreset = null;
-    document.querySelectorAll("[data-preset]").forEach((btn) => btn.classList.remove("is-active"));
-  }
-
   function clientToSvgCoords(clientX, clientY) {
     const rect = els.svg.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * MAP_DATA.viewBox.width;
@@ -1022,13 +1072,12 @@
     return { x, y };
   }
 
-  function setupMapInteractions() {
-    // 視角預設按鈕（全球 / 歐洲 / 東亞 / 北美）
+  function setupInteractions() {
+    // 視角預設與縮放按鈕
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => focusPreset(btn.dataset.preset));
     });
 
-    // 放大 / 縮小 / 重置按鈕
     els.zoomInBtn.addEventListener("click", () => {
       zoomAroundPoint(1.35, MAP_DATA.viewBox.width / 2, MAP_DATA.viewBox.height / 2);
     });
@@ -1037,7 +1086,48 @@
     });
     els.zoomResetBtn.addEventListener("click", () => focusPreset("global"));
 
-    // 滑鼠滾輪縮放
+    // 圖例與連線氣泡（若目前不在地圖頁，先切回地圖頁再打開氣泡）
+    els.legendToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.activeView !== "map") {
+        switchMainView("map");
+        openLegendPopover();
+      } else {
+        toggleLegendPopover();
+      }
+    });
+    els.legendCloseBtn.addEventListener("click", closeLegendPopover);
+
+    // 側欄開關（點擊或滑鼠移至右側邊緣把手）
+    els.drawerTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDrawer();
+    });
+    els.drawerTrigger.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") openDrawer();
+    });
+    els.panelCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeDrawer();
+    });
+    els.panelOverviewBtn.addEventListener("click", renderOverviewPanel);
+
+    // 鍵盤 Esc 關閉氣泡或側欄
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!els.legendPopover.hidden) closeLegendPopover();
+        else if (state.isDrawerOpen) closeDrawer();
+      }
+    });
+
+    // 點擊地圖外部時關閉圖例氣泡
+    document.addEventListener("click", (e) => {
+      if (!els.legendPopover.hidden && !els.legendPopover.contains(e.target) && e.target !== els.legendToggleBtn) {
+        closeLegendPopover();
+      }
+    });
+
+    // 滾輪縮放
     els.mapViewport.addEventListener(
       "wheel",
       (e) => {
@@ -1049,13 +1139,14 @@
       { passive: false }
     );
 
-    // 指標拖曳與觸控雙指縮放
+    // 拖曳與雙指縮放
     const activePointers = new Map();
     let dragStart = null;
     let pinchStart = null;
 
     els.mapViewport.addEventListener("pointerdown", (e) => {
-      // 只處理滑鼠左鍵或觸控
+      // 如果點在側欄或邊緣把手上，不觸發地圖拖曳
+      if (els.panel.contains(e.target) || els.drawerTrigger.contains(e.target)) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
 
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1082,6 +1173,19 @@
     });
 
     els.mapViewport.addEventListener("pointermove", (e) => {
+      // 若為滑鼠且尚未拖曳、側欄尚未開啟，移至地圖最右側邊緣（22px 內）時自動滑出側欄
+      if (
+        e.pointerType === "mouse" &&
+        !dragStart &&
+        !state.isDrawerOpen &&
+        window.matchMedia("(min-width: 961px)").matches
+      ) {
+        const rect = els.mapViewport.getBoundingClientRect();
+        if (rect.right - e.clientX <= 22 && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          openDrawer();
+        }
+      }
+
       if (!activePointers.has(e.pointerId)) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -1108,7 +1212,6 @@
         const dxClient = e.clientX - dragStart.clientX;
         const dyClient = e.clientY - dragStart.clientY;
 
-        // 移動超過 6px 才視為拖曳，避免影響單純點擊國家標記
         if (Math.hypot(dxClient, dyClient) > 6) {
           didDragRecently = true;
           els.mapViewport.classList.add("is-dragging");
@@ -1134,7 +1237,6 @@
       if (activePointers.size === 0) {
         dragStart = null;
         els.mapViewport.classList.remove("is-dragging");
-        // 短暫延遲重置拖曳旗標，防止剛拖曳完放開滑鼠就誤觸 click
         if (didDragRecently) {
           setTimeout(() => {
             didDragRecently = false;
@@ -1149,21 +1251,19 @@
       if (e.pointerType === "mouse") endPointer(e);
     });
 
-    // 點擊地圖空白處可返回總覽（拖曳後除外）
+    // 點擊地圖空白處可收合側欄並回到全幅地圖
     els.svg.addEventListener("click", () => {
       if (didDragRecently) return;
       renderOverviewPanel();
+      closeDrawer();
     });
-
-    // 右側面板的「回到總覽」按鈕
-    els.panelOverviewBtn.addEventListener("click", renderOverviewPanel);
   }
 
   /* ========================================================================
-     六、地圖懸停提示框（Tooltip）
+     七、懸停提示框
      ======================================================================== */
   function showTooltip(event, title, detail) {
-    if (event.pointerType === "touch") return; // 觸控裝置點擊即可查看面板，不顯示干擾性懸停框
+    if (event.pointerType === "touch") return;
     els.tooltip.innerHTML = `<strong>${escapeHtml(title)}</strong><span>${escapeHtml(detail)}</span>`;
     els.tooltip.hidden = false;
     moveTooltip(event);
@@ -1175,7 +1275,6 @@
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
 
-    // 避免提示框超出地圖右邊界或下邊界
     const tipWidth = els.tooltip.offsetWidth || 200;
     const tipHeight = els.tooltip.offsetHeight || 48;
     const left = x + 14 + tipWidth > rect.width ? Math.max(8, x - tipWidth - 14) : x + 14;
@@ -1190,10 +1289,9 @@
   }
 
   /* ========================================================================
-     七、啟動初始化
+     八、初始化
      ======================================================================== */
   function init() {
-    // 同步更新頁首版本徽章文字
     const versionBadge = document.getElementById("project-version-badge");
     if (versionBadge && APP_DATA.projectMeta?.version) {
       versionBadge.textContent = APP_DATA.projectMeta.version;
@@ -1202,9 +1300,11 @@
     renderMap();
     renderQuickControls();
     renderSupplyChainSection();
-    setupMapInteractions();
+    setupTopNavTabs();
+    setupInteractions();
     applyTransform({ scale: 1, tx: 0, ty: 0 });
     renderOverviewPanel();
+    closeDrawer(); // 預設以全螢幕地圖呈現
   }
 
   init();

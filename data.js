@@ -11,7 +11,7 @@
 
 window.SEMICONDUCTOR_DATA = {
   projectMeta: {
-    version: "第三階段體驗優化版（v0.3）",
+    version: "v0.5 深色夜景全螢幕版",
     scopeNote:
       "本研究地圖嚴格聚焦於美國、荷蘭、德國、日本、韓國與臺灣六個主要參與國家／地區，呈現跨國專業分工與關鍵供應關係。",
     lineDisclaimer:
@@ -24,32 +24,32 @@ window.SEMICONDUCTOR_DATA = {
   roleCategories: {
     design_idm_equip: {
       label: "IC 設計・IDM・製造設備",
-      color: "#2b5985",
+      color: "#60a5fa",
       shape: "circle",
     },
     lithography: {
       label: "關鍵微影設備・車用晶片",
-      color: "#3d7a74",
+      color: "#2dd4bf",
       shape: "diamond",
     },
     optics_power: {
       label: "精密光學・功率半導體",
-      color: "#6c5b8e",
+      color: "#a78bfa",
       shape: "triangle",
     },
     equip_material: {
       label: "製造／測試設備・關鍵材料",
-      color: "#a86438",
+      color: "#fbbf24",
       shape: "square",
     },
     memory_idm: {
       label: "記憶體・整合製造",
-      color: "#8c4a5e",
+      color: "#fb7185",
       shape: "hexagon",
     },
     foundry_osat: {
       label: "晶圓代工・IC 設計・封測",
-      color: "#1f6f8b",
+      color: "#38bdf8",
       shape: "star",
     },
   },
@@ -524,7 +524,7 @@ window.SEMICONDUCTOR_DATA = {
       companiesInvolved: ["NVIDIA（美國）", "TSMC 台積電（臺灣）"],
       relationType: "晶片設計與晶圓代工",
       keySummary: "美國專注設計晶片架構（Fabless），交由臺灣專業晶圓代工與先進封裝量產。",
-      color: "#1f6f8b",
+      color: "#38bdf8",
       arcOffset: { dx: 0, dy: 96 },
       description:
         "根據 NVIDIA 官方 SEC Form 10-K 年報，NVIDIA 採行無晶圓廠（Fabless）模式，不擁有任何晶圓製造廠，而是高度依賴第三方晶圓代工廠——主要為臺灣的台積電（TSMC）——進行晶圓製造，並採用台積電的 CoWoS（Chip-on-Wafer-on-Substrate）先進封裝技術生產 AI 加速晶片。",
@@ -557,7 +557,7 @@ window.SEMICONDUCTOR_DATA = {
       companiesInvolved: ["Carl Zeiss SMT（德國）", "ASML（荷蘭）"],
       relationType: "關鍵光學系統供應",
       keySummary: "單一台 EUV 微影機台，仰賴德荷兩國數十年共同開發的光學與機電整合。",
-      color: "#6c5b8e",
+      color: "#a78bfa",
       arcOffset: { dx: -2, dy: -42 },
       description:
         "德國 Carl Zeiss SMT（蔡司半導體製造技術部門）為荷蘭 ASML 的極紫外光（EUV）及新一代 High-NA EUV 微影設備研發並供應極高精度的核心光學系統與特製反射鏡模組。雙方在官方網站皆將此長期深度協作形容為「兩家公司、共同事業（two companies, one business）」。",
@@ -590,7 +590,7 @@ window.SEMICONDUCTOR_DATA = {
       companiesInvolved: ["NVIDIA（美國）", "SK hynix（韓國）"],
       relationType: "記憶體供應與技術協作",
       keySummary: "AI GPU 算力需要搭配韓國 HBM 高頻寬記憶體，才能突破資料傳輸瓶頸。",
-      color: "#8c4a5e",
+      color: "#fb7185",
       arcOffset: { dx: 0, dy: -92 },
       description:
         "韓國 SK hynix 是高頻寬記憶體（HBM）的主要供應商，從 HBM3、HBM3E 供應給 NVIDIA 的資料中心 AI GPU（如 H100 與 Blackwell 架構），並於 2026 年與 NVIDIA 達成多年期技術合作，共同開發新一代 HBM4 記憶體，同時在晶片設計模擬中導入 NVIDIA AI 工具。",
@@ -623,7 +623,7 @@ window.SEMICONDUCTOR_DATA = {
       companiesInvolved: ["ASML（荷蘭）", "臺灣晶圓製造業者（含台積電等）"],
       relationType: "微影設備供應",
       keySummary: "臺灣先進製程量產高度依賴荷蘭微影機台，展現歐亞跨洲供應鏈互賴。",
-      color: "#3d7a74",
+      color: "#2dd4bf",
       arcOffset: { dx: 18, dy: -66 },
       description:
         "荷蘭 ASML 提供晶圓製造不可或缺的 DUV 與 EUV 微影設備，並於臺灣設有龐大的現場工程安裝與維護服務團隊。依據 ASML 與台積電（TSMC）年報揭露，臺灣是 ASML 系統銷售與服務的重要區域重心，而 TSMC 亦在年報風險章節指出先進微影設備高度仰賴單一來源供應商。",
