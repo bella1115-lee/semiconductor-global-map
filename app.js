@@ -582,20 +582,20 @@
       </div>
 
       <section class="panel-section">
-        <h3>三個快速看懂的方向</h3>
+        <h3>點擊地圖可以看什麼？</h3>
         <ul class="overview-goals">
-          <li><strong>1. 六國各司其職：</strong>美國設計與設備、荷德微影與光學、日本材料與機台、韓國記憶體、臺灣晶圓代工與封測。</li>
-          <li><strong>2. 點連線看合作：</strong>地圖上 <strong>4 條彩色弧線</strong> 代表真實的跨國企業供應或分工關係（非貨運路線）。</li>
-          <li><strong>3. 地區放大更好點：</strong>荷德或日韓臺位置相近，建議用上方「<strong>歐洲</strong>」或「<strong>東亞</strong>」按鈕放大檢視。</li>
+          <li><strong>1. 各國優勢：</strong>看懂每個國家憑什麼站在全球半導體供應鏈的關鍵位置。</li>
+          <li><strong>2. 代表企業：</strong>認識該國最核心的半導體企業與它們各自負責的工作。</li>
+          <li><strong>3. 全球合作：</strong>點擊地圖上的 <strong>4 條彩色連線</strong>，直接看跨國企業之間誰需要誰。</li>
         </ul>
       </section>
 
       <section class="panel-section">
-        <h3>馬上開始互動</h3>
-        <button type="button" class="inline-relation-btn" id="quick-start-demo" style="--rel-color: #1f6f8b">
+        <h3>直接點一個例子來講解</h3>
+        <button type="button" class="inline-relation-btn" id="quick-start-demo" style="--rel-color: #0284c7">
           <div>
-            <strong>試試看：美國 NVIDIA → 臺灣 TSMC</strong>
-            <span>看懂「晶片設計」與「晶圓代工」如何跨海分工</span>
+            <strong>美國 NVIDIA → 臺灣 TSMC</strong>
+            <span>看懂「晶片設計」與「晶圓代工」的跨海合作</span>
           </div>
           <span aria-hidden="true">前往 →</span>
         </button>
@@ -694,7 +694,7 @@
         <p class="key-takeaway-text">${escapeHtml(country.keySummary || country.tagline)}</p>
       </div>
 
-      <!-- 3 個分頁切換按鈕 -->
+      <!-- 3 個分頁切換按鈕（完全對齊報告重點：各國優勢 / 代表企業 / 全球合作） -->
       <div class="panel-tabs" role="tablist" aria-label="${escapeHtml(country.name)}資訊分頁">
         <button
           type="button"
@@ -702,7 +702,7 @@
           role="tab"
           data-ctab="positioning"
           aria-selected="${tab === "positioning" ? "true" : "false"}"
-        >產業定位</button>
+        >各國優勢</button>
         <button
           type="button"
           class="panel-tab-btn ${tab === "companies" ? "is-active" : ""}"
@@ -716,40 +716,26 @@
           role="tab"
           data-ctab="cooperation"
           aria-selected="${tab === "cooperation" ? "true" : "false"}"
-        >合作與來源</button>
+        >全球合作</button>
       </div>
 
-      <!-- 分頁 1：產業定位（基本概念 + 產業定位 + 競爭優勢） -->
+      <!-- 分頁 1：各國優勢 -->
       <div class="panel-tabpanel" role="tabpanel" data-cpanel="positioning" ${tab !== "positioning" ? "hidden" : ""}>
         <section class="panel-section">
           <div class="panel-section-head">
-            <h3>1. 基本概念與角色</h3>
-            ${renderStatusBadge(country.overview.status)}
-          </div>
-          <div class="tag-row">${stageTags}</div>
-          <details class="panel-details">
-            <summary>展開基本概念背景說明</summary>
-            <p class="panel-text">${escapeHtml(country.overview.text)}</p>
-          </details>
-        </section>
-
-        <section class="panel-section">
-          <div class="panel-section-head">
-            <h3>2. 產業定位重點</h3>
+            <h3>產業鏈位置</h3>
             ${renderStatusBadge(country.positioning.status)}
           </div>
+          <div class="tag-row">${stageTags}</div>
           <ul class="panel-list">${posHighlights}</ul>
         </section>
 
         <section class="panel-section">
           <div class="panel-section-head">
-            <h3>5. 競爭優勢與風險分析</h3>
+            <h3>為什麼這個國家重要？</h3>
             ${renderStatusBadge(country.advantages.status)}
           </div>
-          <details class="panel-details">
-            <summary>展開競爭優勢分析（含事實／推論標記）</summary>
-            <ul class="panel-list">${advantagesHtml}</ul>
-          </details>
+          <ul class="panel-list">${advantagesHtml}</ul>
         </section>
       </div>
 
@@ -757,33 +743,28 @@
       <div class="panel-tabpanel" role="tabpanel" data-cpanel="companies" ${tab !== "companies" ? "hidden" : ""}>
         <section class="panel-section">
           <div class="panel-section-head">
-            <h3>3. 代表企業（${country.companies.length} 家）</h3>
+            <h3>代表企業（${country.companies.length} 家）</h3>
             ${renderStatusBadge("confirmed")}
           </div>
           <div class="company-list">${companiesHtml}</div>
         </section>
       </div>
 
-      <!-- 分頁 3：國際合作與資料來源 -->
+      <!-- 分頁 3：全球合作（資料來源收合於底部，報告時畫面更乾淨） -->
       <div class="panel-tabpanel" role="tabpanel" data-cpanel="cooperation" ${tab !== "cooperation" ? "hidden" : ""}>
         <section class="panel-section">
           <div class="panel-section-head">
-            <h3>4. 國際合作關係</h3>
+            <h3>全球合作關係</h3>
             ${renderStatusBadge(country.cooperationSummary.status)}
           </div>
+          <p class="panel-text">${escapeHtml(country.cooperationSummary.text)}</p>
           ${relatedRelsHtml}
-          <details class="panel-details">
-            <summary>展開國際合作詳細說明</summary>
-            <p class="panel-text">${escapeHtml(country.cooperationSummary.text)}</p>
-          </details>
         </section>
 
-        <section class="panel-section">
-          <div class="panel-section-head">
-            <h3>6. 官方資料來源（${country.sources.length} 筆）</h3>
-          </div>
+        <details class="panel-details">
+          <summary>參考資料來源（共 ${country.sources.length} 筆）</summary>
           <ul class="source-list">${sourcesHtml}</ul>
-        </section>
+        </details>
       </div>
     `;
 
@@ -1127,10 +1108,18 @@
       }
     });
 
-    // 滾輪縮放
+    // 隔離說明側欄與圖例氣泡的滾輪與觸控事件，避免捲動說明時誤觸地圖縮放或拖曳
+    [els.panel, els.legendPopover].forEach((overlayEl) => {
+      overlayEl.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
+      overlayEl.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+      overlayEl.addEventListener("touchmove", (e) => e.stopPropagation(), { passive: true });
+    });
+
+    // 滾輪縮放（僅在游標位於地圖區域時啟用，位於說明側欄或圖例氣泡時停用）
     els.mapViewport.addEventListener(
       "wheel",
       (e) => {
+        if (els.panel.contains(e.target) || els.legendPopover.contains(e.target)) return;
         e.preventDefault();
         const pt = clientToSvgCoords(e.clientX, e.clientY);
         const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
@@ -1145,8 +1134,14 @@
     let pinchStart = null;
 
     els.mapViewport.addEventListener("pointerdown", (e) => {
-      // 如果點在側欄或邊緣把手上，不觸發地圖拖曳
-      if (els.panel.contains(e.target) || els.drawerTrigger.contains(e.target)) return;
+      // 如果點在側欄、圖例氣泡或邊緣把手上，不觸發地圖拖曳或縮放
+      if (
+        els.panel.contains(e.target) ||
+        els.legendPopover.contains(e.target) ||
+        els.drawerTrigger.contains(e.target)
+      ) {
+        return;
+      }
       if (e.pointerType === "mouse" && e.button !== 0) return;
 
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });

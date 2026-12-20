@@ -1,60 +1,60 @@
 /* ==========================================================================
    data.js
-   網站的研究資料中心（第二階段：資料核對與官方來源補充版 v0.2）
+   網站的研究資料中心（v0.6 明亮精準報告版）
    --------------------------------------------------------------------------
-   把「資料」和「網頁邏輯（app.js）」分開存放，是前端開發的好習慣：
-   - 每個重要事實皆區分資料狀態（status），符合研究型網站規範：
-     "confirmed" = 已確認事實（可由企業官方網站、年報、SEC 申報文件或官方公告查證）
-     "inferred"  = 合理推論（依據已確認之產業分工與公開結構所做的合理推論）
-     "pending"   = 尚待查證（尚未取得公開單一數據或官方未公開揭露的細節）
+   - 嚴格保留六個研究國家／地區、15 家代表企業、4 條跨國關係與官方來源
+   - 文字全面改為白話、好口頭解釋的重點，專注於「各國優勢、代表企業、全球合作」
+   - 每個重要事實皆區分資料狀態（status）：
+     "confirmed" = 已確認事實（可由官方網站、年報或官方公告查證）
+     "inferred"  = 合理推論（依據已確認產業分工結構之合理推論）
+     "pending"   = 待查證（官方未公開單一細節，不自行編造）
    ========================================================================== */
 
 window.SEMICONDUCTOR_DATA = {
   projectMeta: {
-    version: "v0.5 深色夜景全螢幕版",
+    version: "v0.6 明亮精準報告版",
     scopeNote:
-      "本研究地圖嚴格聚焦於美國、荷蘭、德國、日本、韓國與臺灣六個主要參與國家／地區，呈現跨國專業分工與關鍵供應關係。",
+      "本研究地圖聚焦於美國、荷蘭、德國、日本、韓國與臺灣六個主要參與國家／地區，呈現各國優勢、代表企業與跨國合作關係。",
     lineDisclaimer:
-      "地圖上的連線僅代表跨國產業供應或合作關係，並不代表實際貨物的海空運輸路線。",
+      "地圖上的連線代表跨國產業供應或合作關係，不代表實際貨物的海空運輸路線。",
     chainDisclaimer:
-      "上、中、下游為方便理解的產業鏈分類，並不代表每家企業只參與單一環節（例如 IDM 企業常同時涵蓋設計與製造）。",
+      "上、中、下游為方便理解的分類，不代表每家企業只參與單一環節。",
   },
 
-  /* 標記視覺分類：讓六個國家／地區在地圖上可依主要產業角色呈現不同標記樣式 */
+  /* 高對比飽和配色（在明亮淺色地圖與教室投影幕上都清楚好辨識） */
   roleCategories: {
     design_idm_equip: {
       label: "IC 設計・IDM・製造設備",
-      color: "#60a5fa",
+      color: "#1d5fa3",
       shape: "circle",
     },
     lithography: {
       label: "關鍵微影設備・車用晶片",
-      color: "#2dd4bf",
+      color: "#0f766e",
       shape: "diamond",
     },
     optics_power: {
       label: "精密光學・功率半導體",
-      color: "#a78bfa",
+      color: "#6d28d9",
       shape: "triangle",
     },
     equip_material: {
       label: "製造／測試設備・關鍵材料",
-      color: "#fbbf24",
+      color: "#b45309",
       shape: "square",
     },
     memory_idm: {
       label: "記憶體・整合製造",
-      color: "#fb7185",
+      color: "#be123c",
       shape: "hexagon",
     },
     foundry_osat: {
       label: "晶圓代工・IC 設計・封測",
-      color: "#38bdf8",
+      color: "#0284c7",
       shape: "star",
     },
   },
 
-  /* 六個研究國家／地區（嚴格限定此六個） */
   countries: {
     us: {
       id: "us",
@@ -63,80 +63,74 @@ window.SEMICONDUCTOR_DATA = {
       shortCode: "US",
       regionGroup: "americas",
       roleKey: "design_idm_equip",
-      tagline: "IC 設計、EDA 軟體與前段製造設備核心重鎮",
-      keySummary: "掌握晶片架構設計與前段製程設備，量產高度仰賴海外晶圓代工。",
-      chainStages: ["上游：EDA 軟體、製造設備", "中游：IC 設計、IDM"],
+      tagline: "掌握晶片設計架構、軟體生態與前段製造設備",
+      chainStages: ["上游：製造設備", "中游：IC 設計、IDM"],
       labelOffset: { dx: 0, dy: -22 },
-      /* 1. 基本概念 */
+      keySummary: "強項在「設計晶片大腦」與「製造晶圓的機器」，再把實際生產交給海外代工廠。",
       overview: {
         status: "confirmed",
-        text: "美國在半導體產業鏈中主要掌握高附加價值的上游製造設備、設計工具，以及中游的晶片架構設計。許多美國代表性晶片企業採行無晶圓廠（Fabless）模式，專注於 GPU、AI 加速晶片與系統平台研發，不自行興建晶圓廠，而是將量產製造委託給海外專業晶圓代工廠。",
+        text: "美國是半導體技術的重要發源地，現在主要掌握最前端的晶片設計與製造設備。許多美國設計公司不自己蓋晶圓廠，而是專心設計晶片與軟體，再交給臺灣等地的晶圓代工廠製造。",
       },
-      /* 2. 產業定位 */
       positioning: {
         status: "confirmed",
-        summary: "在上游前段製程設備與中游 Fabless IC 設計具全球領導地位，同時保有 IDM 與晶圓代工布局。",
+        summary: "強項在「IC 設計」與「半導體製造設備」，同時保留自有設計與製造並行的企業。",
         highlights: [
-          "IC 設計（Fabless）：如 NVIDIA 不設自有晶圓廠，專注 GPU、SoC 與 AI 網路平台設計，並依賴第三方晶圓代工量產。",
-          "半導體製造設備：如 Applied Materials 提供沉積、蝕刻、平坦化等材料工程與前段製程設備，支援先進邏輯與記憶體製造。",
-          "IDM 整合製造與代工轉型：如 Intel 具備設計與製造能力，並推進 Intel Foundry 模式與先進製程節點（如 Intel 18A）及先進封裝技術。",
+          "IC 設計（無晶圓廠）：像 NVIDIA 專心設計 AI 與繪圖晶片，不自己蓋晶圓廠，讓資金集中用在研發。",
+          "前段製造設備：像 Applied Materials 製造晶圓廠需要的核心機台，供應全球各大晶圓廠。",
+          "整合設計與製造（IDM）：像 Intel 同時做電腦晶片設計與自家晶圓製造，並發展對外代工服務。",
         ],
       },
-      /* 3. 代表企業（嚴格保留第一版研究名單） */
       companies: [
         {
           name: "NVIDIA",
           country: "美國",
-          business: "圖形處理器（GPU）、系統單晶片（SoC）與資料中心 AI 運算／網路平台設計（Fabless 模式，不擁有自有晶圓廠）。",
-          chainRole: "中游：IC 設計（Fabless 無晶圓廠模式）",
+          business: "設計 AI 運算晶片與顯示卡核心（GPU），自己不蓋工廠，委託外部晶圓代工廠生產。",
+          chainRole: "中游：IC 設計（Fabless 無晶圓廠）",
           status: "confirmed",
         },
         {
           name: "Intel",
           country: "美國",
-          business: "個人電腦與伺服器處理器之設計、自有晶圓製造，並推動內部及外部客戶之 Intel Foundry 代工業務與 3D 封裝（Foveros）。",
-          chainRole: "中游：IDM（整合元件製造商，兼具晶片設計與製造）",
+          business: "設計並自己製造電腦與伺服器處理器，也正積極發展幫其他公司代工晶片的業務。",
+          chainRole: "中游：IDM（自己設計也自己製造）",
           status: "confirmed",
         },
         {
           name: "Applied Materials",
           country: "美國",
-          business: "提供晶圓製造所需的沉積、蝕刻、化學機械平坦化（CMP）等材料工程與前段半導體製造設備。",
-          chainRole: "上游：半導體製造設備供應商",
+          business: "製造半導體前段製程需要的精密機器（例如把材料薄膜鍍上晶圓、蝕刻與磨平表面的設備）。",
+          chainRole: "上游：半導體製造設備",
           status: "confirmed",
         },
       ],
-      /* 4. 國際合作關係 */
       cooperationSummary: {
         status: "confirmed",
-        text: "依據 NVIDIA 向美國證交會（SEC）申報的 Form 10-K 年報揭露，其晶圓製造高度依賴台積電（TSMC）等第三方晶圓代工廠與 CoWoS 先進封裝技術；在 AI 系統記憶體方面，亦與韓國 SK hynix 等記憶體大廠合作採用 HBM 高頻寬記憶體。",
+        text: "美國設計公司高度依賴臺灣的先進晶圓代工（如 NVIDIA 交由台積電生產），同時搭配韓國供應的高速記憶體（HBM），才能組成完整的 AI 運算系統。",
         relationIds: ["us-tw-foundry", "us-kr-hbm"],
       },
-      /* 5. 競爭優勢分析 */
       advantages: {
         status: "inferred",
         points: [
-          "【已確認事實】具備全球頂尖的晶片架構研發能量、軟體生態系（如 CUDA 平台）與前段設備技術（如 Applied Materials 與 Intel 在研發中心的聯合製程探索）。",
-          "【合理推論】採 Fabless 模式讓美國設計業者能把資本集中於架構與軟體創新，而不必獨自承擔動輒數百億美元的先進晶圓廠折舊壓力。",
-          "【合理推論／風險並存】正如 NVIDIA 年報風險章節所述，高度依賴亞太地區（特別是臺灣）代工與封裝，也使美國晶片供應鏈暴露於地緣政治與產能瓶頸風險。",
+          "【已確認事實】擁有全球領先的晶片架構研發能力、軟體生態（例如 AI 開發平台），以及前段設備技術。",
+          "【合理推論】不用自己負擔數百億美元的蓋廠成本，能把資源集中在高毛利的晶片設計與系統創新。",
+          "【合理推論】但也因為製造環節多在海外，在官方年報中會把海外產能集中列為供應鏈風險之一。",
         ],
       },
-      /* 6. 資料來源 */
       sources: [
         {
-          name: "NVIDIA 投資人關係與 SEC Form 10-K 年報（揭露 Fabless 模式與對 TSMC 等外部代工之依賴）",
+          name: "NVIDIA 投資人關係與官方年報（說明無晶圓廠模式與外部代工合作）",
           url: "https://investor.nvidia.com/",
-          year: "2025–2026 年度官方申報文件",
+          year: "2025–2026 年度官方文件",
           status: "confirmed",
         },
         {
-          name: "Intel 官方網站與年報（Intel Foundry 轉型與先進製程節點說明）",
+          name: "Intel 官方網站與年報（IDM 與代工轉型業務說明）",
           url: "https://www.intc.com/",
           year: "2025–2026 年度官方文件",
           status: "confirmed",
         },
         {
-          name: "Applied Materials 投資人關係與官方公告（前段設備業務與製程研發合作）",
+          name: "Applied Materials 投資人關係網站（製造設備業務介紹）",
           url: "https://ir.appliedmaterials.com/",
           year: "2025–2026 年度官方文件",
           status: "confirmed",
@@ -151,60 +145,60 @@ window.SEMICONDUCTOR_DATA = {
       shortCode: "NL",
       regionGroup: "europe",
       roleKey: "lithography",
-      tagline: "全球先進微影設備核心節點",
-      keySummary: "全球唯一供應 EUV 極紫外光微影設備，是先進製程的關鍵起點。",
-      chainStages: ["上游：半導體製造設備", "中游：車用／工業半導體"],
+      tagline: "全球唯一商業化供應 EUV 微影設備的核心國家",
+      chainStages: ["上游：微影設備", "中游：車用／工業晶片"],
       labelOffset: { dx: -26, dy: -18 },
+      keySummary: "沒有荷蘭的極紫外光（EUV）微影機，全球就做不出最先進的奈米晶片。",
       overview: {
         status: "confirmed",
-        text: "荷蘭在全球半導體產業鏈中掌握最關鍵的上游微影（Lithography）設備技術。從深紫外光（DUV）到極紫外光（EUV）及新一代 High-NA EUV 微影系統，全球先進邏輯與記憶體晶圓廠皆需採購荷蘭微影機台才能推進製程微縮。",
+        text: "荷蘭雖然國土不大，卻掌握了先進晶片製造最關鍵的「微影設備」。這台機器負責把極細微的電路圖案曝光印在矽晶圓上，是全球先進晶圓廠都必須採購的核心設備。",
       },
       positioning: {
         status: "confirmed",
-        summary: "全球先進微影設備不可替代的製造中心，同時在車用微控制器與車載網路晶片居領先地位。",
+        summary: "掌握全球先進微影設備，同時也是車用與工業晶片的重要供應國。",
         highlights: [
-          "微影設備核心：ASML 是目前全球唯一商業化供應 EUV 極紫外光微影設備的企業，並強調「整體微影（Holistic Lithography）」系統整合。",
-          "車用與工業半導體：NXP 以汽車電子為最大終端市場，在車用微控制器（MCU）、車內網路（IVN）、雷達與安全連接領域具全球領先地位。",
+          "EUV 微影設備唯一供應商：ASML 是目前全世界唯一能商業化供應 EUV 極紫外光微影機的企業。",
+          "車用與工業晶片：NXP 專攻汽車電子、車載網路與安全感測晶片，是全球車用晶片大廠之一。",
         ],
       },
       companies: [
         {
           name: "ASML",
           country: "荷蘭",
-          business: "半導體微影設備（DUV、EUV 與 High-NA EUV）研發、系統整合與全球晶圓廠現場維護服務。",
-          chainRole: "上游：半導體製造設備供應商（唯一商業化 EUV 供應商）",
+          business: "研發與組裝半導體微影設備，是目前全球唯一商業化供應 EUV 極紫外光微影機的公司。",
+          chainRole: "上游：半導體製造設備（微影機）",
           status: "confirmed",
         },
         {
           name: "NXP",
           country: "荷蘭",
-          business: "車用運算處理架構（如 S32 系列）、車用微控制器（MCU）、車載網路、雷達感測及安全連網半導體。",
-          chainRole: "中游：車用、工業與連網半導體企業",
+          business: "製造汽車電子、工業控制、感測雷達與安全連網等專用半導體晶片。",
+          chainRole: "中游：車用與工業半導體",
           status: "confirmed",
         },
       ],
       cooperationSummary: {
         status: "confirmed",
-        text: "ASML 的 EUV 微影系統仰賴德國 Carl Zeiss SMT 長期共同開發的超高精度光學模組；設備組裝完成後，大量供應給臺灣等地的先進晶圓製造基地，並在當地設有大型工程支援團隊。",
+        text: "ASML 的微影機裡最重要的光學鏡片系統來自德國蔡司（Carl Zeiss SMT）；機器組裝完成後，大量運往臺灣等地的先進晶圓廠使用，並在臺灣設有大型支援團隊。",
         relationIds: ["de-nl-optics", "nl-tw-lithography"],
       },
       advantages: {
         status: "inferred",
         points: [
-          "【已確認事實】ASML 與合作夥伴花費數十年建立 EUV 生態系，年報亦指出少數頂尖邏輯與記憶體客戶即佔其系統銷售極高比重。",
-          "【合理推論】高度複雜的跨國系統整合能力（結合德國光學、美國光源等）形成極高的技術與資金進入門檻。",
-          "【尚待查證】NXP 各年度確切車用細分市占率需依不同第三方市調機構口徑比對，本研究不直接引用單一未交叉驗證百分比。",
+          "【已確認事實】花費數十年建立跨國技術生態，少數頂尖晶圓廠客戶即佔其高階設備銷售極大比重。",
+          "【合理推論】整合了光學、光源與超精密機電技術，其他公司短期內極難追趕，形成極高的技術門檻。",
+          "【待查證】NXP 各細分車用市場的確切百分比因統計口徑不同，本研究不直接引用單一未交叉比對數字。",
         ],
       },
       sources: [
         {
-          name: "ASML 官方年報專區（EUV 技術、全球區域銷售與客戶集中度揭露）",
+          name: "ASML 官方年報專區（EUV 技術與全球區域銷售說明）",
           url: "https://www.asml.com/en/investors/annual-report",
           year: "2025 年度官方年報",
           status: "confirmed",
         },
         {
-          name: "NXP Semiconductors 投資人關係網站（年報與車用終端市場結構）",
+          name: "NXP Semiconductors 投資人關係網站（車用與工業業務說明）",
           url: "https://investors.nxp.com/",
           year: "2025–2026 年度官方文件",
           status: "confirmed",
@@ -219,59 +213,59 @@ window.SEMICONDUCTOR_DATA = {
       shortCode: "DE",
       regionGroup: "europe",
       roleKey: "optics_power",
-      tagline: "精密光學子系統與車用／功率半導體重鎮",
-      keySummary: "提供 EUV 機台核心光學反射鏡，並主導車用與功率半導體。",
-      chainStages: ["上游：關鍵設備零組件（光學系統）", "中游：功率與車用半導體"],
+      tagline: "微影設備的核心光學眼睛 ＋ 車用與電源晶片強國",
+      chainStages: ["上游：關鍵光學系統", "中游：功率與車用晶片"],
       labelOffset: { dx: 26, dy: 18 },
+      keySummary: "為荷蘭 ASML 打造極精密的光學鏡片，同時自己也是全球車用與電源晶片大國。",
       overview: {
         status: "confirmed",
-        text: "德國憑藉深厚的精密光學工程與汽車工業基礎，在半導體產業鏈中扮演雙重關鍵角色：一方面為荷蘭 ASML 的極紫外光（EUV）微影機台提供核心光學系統，另一方面則在車用與功率半導體領域居全球領先地位。",
+        text: "德國靠著百年累積的精密光學與汽車工業實力，在半導體供應鏈中扮演兩個重要角色：向上為微影機提供關鍵光學系統，向中游則供應電動車與工業所需的電源管理晶片。",
       },
       positioning: {
         status: "confirmed",
-        summary: "掌握先進微影設備最核心的光學系統，並在車用電子與能源功率半導體具全球領先規模。",
+        summary: "提供 EUV 微影機必備的光學核心，並領先全球車用與功率（電源控制）半導體。",
         highlights: [
-          "關鍵光學系統：Carl Zeiss SMT 為 ASML EUV 與 High-NA EUV 微影機台研發並供應極高精度反射鏡與光學系統。",
-          "功率與車用半導體：Infineon 在全球車用半導體與功率半導體（如 MOSFET、IGBT、碳化矽 SiC 元件）位居領先地位。",
+          "EUV 的精密光學系統：Carl Zeiss SMT 製造極致平整的反射鏡與光學模組，讓極紫外光能精準聚焦到晶圓上。",
+          "車用與功率半導體：Infineon 在車用晶片與高效率電源控制元件領域位居全球領先地位。",
         ],
       },
       companies: [
         {
           name: "Carl Zeiss SMT",
           country: "德國",
-          business: "半導體微影設備所需的精密光學系統、EUV 特製反射鏡與光學曝光模組研發製造。",
-          chainRole: "上游：半導體製造設備關鍵光學子系統供應商",
+          business: "為半導體微影設備研發與製造超高精度的光學系統與反射鏡模組。",
+          chainRole: "上游：關鍵光學系統供應商",
           status: "confirmed",
         },
         {
           name: "Infineon",
           country: "德國",
-          business: "車用半導體（ATV 事業群佔總營收近半）、功率離散元件與模組（含 SiC 寬能隙材料）、電源與感測系統。",
-          chainRole: "中游：功率半導體及車用半導體企業（具 IDM 特性）",
+          business: "生產電動車、工業電源與能源管理所需的功率半導體及車用控制晶片。",
+          chainRole: "中游：車用與功率半導體（具 IDM 特性）",
           status: "confirmed",
         },
       ],
       cooperationSummary: {
         status: "confirmed",
-        text: "德國 Carl Zeiss SMT 與荷蘭 ASML 在官網共同以「兩家公司、共同事業（two companies, one business）」形容雙方數十年來的策略夥伴關係，共同推進 EUV 與 High-NA EUV 光學微影極限。",
+        text: "德國蔡司（Carl Zeiss SMT）與荷蘭 ASML 長期密切合作，官網以「兩家公司、共同事業」形容雙方關係，聯手推進最先進的微影光學技術。",
         relationIds: ["de-nl-optics"],
       },
       advantages: {
         status: "inferred",
         points: [
-          "【已確認事實】Infineon 在官方年報與產業資料庫中居全球車用半導體與功率半導體領先位置（全集團年營收逾 160 億歐元規模，汽車事業為最大營收支柱）。",
-          "【合理推論】德國深厚的超精密光學加工與歐洲汽車製造聚落，讓德國既能切入最先進微影供應鏈上游，也能穩固電動車與工業電源晶片需求。",
+          "【已確認事實】Infineon 為全球車用與功率半導體領先企業（年營收逾 160 億歐元規模，汽車事業為最大支柱）。",
+          "【合理推論】深厚的精密光學加工技術與歐洲汽車工業聚落，讓德國在設備核心零組件與車用晶片上都很難被取代。",
         ],
       },
       sources: [
         {
-          name: "ZEISS Semiconductor Manufacturing Technology 官方網站（EUV 光學與 ASML 合作夥伴介紹）",
+          name: "ZEISS SMT 官方網站（說明與 ASML 共同開發 EUV 光學系統）",
           url: "https://www.zeiss.com/semiconductor-manufacturing-technology/home.html",
           year: "2025–2026 年度官方網站",
           status: "confirmed",
         },
         {
-          name: "Infineon Technologies 投資人報告與年報專區（ATV 車用與功率半導體業務說明）",
+          name: "Infineon 投資人報告專區（車用與功率半導體年報）",
           url: "https://www.infineon.com/cms/en/about-infineon/investor/reports-and-presentations/",
           year: "2025 年度官方年報",
           status: "confirmed",
@@ -286,73 +280,73 @@ window.SEMICONDUCTOR_DATA = {
       shortCode: "JP",
       regionGroup: "asia",
       roleKey: "equip_material",
-      tagline: "半導體製程材料、製造設備與測試設備強國",
-      keySummary: "掌握光阻等關鍵化學材料與塗佈顯影、測試設備，全球晶圓廠不可或缺。",
+      tagline: "掌握關鍵化學材料（光阻）、製造設備與晶片測試機台",
       chainStages: ["上游：製造設備、關鍵材料", "下游支援：測試設備"],
       labelOffset: { dx: 26, dy: -6 },
+      keySummary: "雖然先進晶圓代工廠較少，但全球晶圓廠都離不開日本的高純度材料與精密機台。",
       overview: {
         status: "confirmed",
-        text: "日本在半導體產業鏈中的核心優勢集中於「上游」的高純度化學材料（如光阻）、前段製程設備（如塗佈顯影機台），以及晶片完工前的自動化測試設備（ATE）。全球各地先進晶圓廠與封測廠在日常量產中都高度仰賴日本供應的材料與機台。",
+        text: "日本把重心放在晶片製造過程中的「隱形關鍵環節」：包含塗在晶圓上的高純度光阻液、塗佈顯影機台，以及晶片完工後用來檢查功能是否正常的測試設備。",
       },
       positioning: {
         status: "confirmed",
-        summary: "全球半導體製程材料、前段塗佈顯影／蝕刻設備與後段自動化測試設備的關鍵供應國。",
+        summary: "全球半導體化學材料、塗佈顯影設備與自動化測試機台的核心供應來源。",
         highlights: [
-          "塗佈顯影與前段設備：Tokyo Electron（TEL）在晶圓曝光前後的光阻塗佈顯影設備（Coater/Developer）領域具極高全球市占，並涵蓋蝕刻、沉積與清洗設備。",
-          "關鍵化學材料：TOK（Tokyo Ohka Kogyo）專精於半導體微影製程所需的光阻液（涵蓋傳統製程至先進 EUV 光阻）與高純度電子化學品。",
-          "自動化測試設備：Advantest 為全球主要半導體測試設備（ATE）供應商，負責在晶片出貨前驗證 SoC、記憶體與 AI 處理器的功能正確性。",
+          "製程設備：Tokyo Electron（TEL）生產光阻塗佈顯影機、蝕刻與清洗等晶圓製造設備。",
+          "關鍵化學材料：TOK 生產微影製程不可或缺的光阻液（從傳統製程到最新 EUV 光阻）與高純度化學品。",
+          "測試設備：Advantest 製造晶片出貨前的自動化測試機台，確保 AI 晶片、手機晶片與記憶體都能正常運作。",
         ],
       },
       companies: [
         {
           name: "Tokyo Electron",
           country: "日本",
-          business: "晶圓製造所需的塗佈顯影設備（Coater/Developer）、蝕刻、成膜、清洗設備及晶圓探針台（Prober）。",
-          chainRole: "上游：半導體製造設備供應商",
+          business: "製造晶圓廠需要的光阻塗佈顯影設備、蝕刻、成膜與清洗等半導體製程機台。",
+          chainRole: "上游：半導體製造設備",
           status: "confirmed",
         },
         {
           name: "TOK（Tokyo Ohka Kogyo）",
           country: "日本",
-          business: "半導體微影光阻（含 g-line、i-line、KrF、ArF 至 EUV 光阻）、高純度化學品與先進 3D 封裝／TSV 相關材料。",
-          chainRole: "上游：半導體材料供應商",
+          business: "研發與生產微影製程需要的光阻液（含 EUV 光阻）與高純度電子化學材料。",
+          chainRole: "上游：半導體材料",
           status: "confirmed",
         },
         {
           name: "Advantest",
           country: "日本",
-          business: "針對 SoC、記憶體、功率元件與 AI 處理器的半導體自動化測試設備（ATE）與測試解決方案。",
-          chainRole: "上游／下游支援：半導體測試設備供應商",
+          business: "提供半導體自動化測試設備，在晶片出貨前檢查運算晶片與記憶體的品質。",
+          chainRole: "上游／下游支援：半導體測試設備",
           status: "confirmed",
         },
       ],
       cooperationSummary: {
         status: "pending",
-        text: "日本三家代表企業（TEL、TOK、Advantest）廣泛供應全球各地晶圓廠與封測廠（如 TEL 探針台與 Advantest 測試系統亦會在矽光子／先進封裝測試生態中整合協作）。為遵守「不任意繪製未經具體公開合約佐證的單一跨國企業交易連線」原則，第一版與第二版地圖維持不自行補畫未核實的點對點跨國連線。",
+        text: "日本設備與材料業者廣泛供應全球各地晶圓廠與封測廠。為遵守「不自行繪製未經單一合約佐證的點對點連線」研究原則，地圖暫不畫出日本的單一企業連線。",
         relationIds: [],
       },
       advantages: {
         status: "inferred",
         points: [
-          "【已確認事實】TEL 在光阻塗佈顯影設備、TOK 在各世代光阻材料、Advantest 在 ATE 測試機台均為全球主要供應商，直接支撐先進製程與先進封裝量產。",
-          "【合理推論】雖然日本先進邏輯晶圓代工產能佔比較東亞鄰國低，但在「材料純度控制與專精設備」的隱形關鍵環節具高度不可替代性。",
+          "【已確認事實】TEL 的塗佈顯影設備、TOK 的光阻材料與 Advantest 的測試機台皆居全球主要供應商地位。",
+          "【合理推論】化學材料純度控制與精密機械需要幾十年的經驗累積，讓日本在供應鏈上游具有極高的不可替代性。",
         ],
       },
       sources: [
         {
-          name: "Tokyo Electron（TEL）官方投資人關係網站（核心設備業務與技術說明）",
+          name: "Tokyo Electron（TEL）官方投資人關係網站",
           url: "https://www.tel.com/ir/index.html",
           year: "2025–2026 年度官方文件",
           status: "confirmed",
         },
         {
-          name: "Tokyo Ohka Kogyo（TOK）官方整合報告／年報專區（光阻與電子材料業務）",
+          name: "TOK 官方整合報告專區（光阻與電子材料）",
           url: "https://www.tok.co.jp/ir/library/annual.html",
           year: "2025 年度整合報告",
           status: "confirmed",
         },
         {
-          name: "Advantest 官方投資人專區（ATE 半導體測試設備業務介紹）",
+          name: "Advantest 官方投資人專區（半導體測試設備）",
           url: "https://www.advantest.com/en/investors/",
           year: "2025–2026 年度官方文件",
           status: "confirmed",
@@ -367,62 +361,62 @@ window.SEMICONDUCTOR_DATA = {
       shortCode: "KR",
       regionGroup: "asia",
       roleKey: "memory_idm",
-      tagline: "全球記憶體（DRAM、NAND、HBM）核心製造基地",
-      keySummary: "供應全球主力 DRAM、NAND 與 AI 伺服器關鍵的高頻寬記憶體 HBM。",
-      chainStages: ["中游：IDM、晶圓製造", "下游／關鍵產品：記憶體"],
+      tagline: "全球記憶體（DRAM、NAND、HBM）的核心製造基地",
+      chainStages: ["中游：IDM、晶圓製造", "下游：記憶體"],
       labelOffset: { dx: -8, dy: -22 },
+      keySummary: "供應全球主要的電腦、手機記憶體，以及 AI 晶片最需要的高頻寬記憶體（HBM）。",
       overview: {
         status: "confirmed",
-        text: "韓國是全球記憶體半導體的核心製造重鎮，在標準型 DRAM、企業級 NAND Flash（eSSD）與 AI 伺服器不可或缺的高頻寬記憶體（HBM）領域具舉足輕重的地位。韓國大型企業亦同時具備邏輯晶片設計與晶圓代工能力。",
+        text: "韓國是全球最重要的記憶體製造基地。無論是手機與電腦裡的 DRAM、儲存資料的 NAND，還是近年 AI 伺服器搶著要的高頻寬記憶體（HBM），都高度仰賴韓國企業大量生產。",
       },
       positioning: {
         status: "confirmed",
-        summary: "全球記憶體製造核心，並跨足先進邏輯晶片設計與晶圓代工之整合製造基地。",
+        summary: "全球記憶體製造重鎮，並兼具大型整合製造（IDM）與晶圓代工業務。",
         highlights: [
-          "記憶體領導地位：SK hynix 與 Samsung Electronics 共同構成全球高頻寬記憶體（HBM）、伺服器 DRAM 與企業級 NAND 的主力供應陣容。",
-          "AI 時代的記憶體關鍵性：從 HBM3、HBM3E 演進至結合客製化邏輯基底晶粒（Base Die）的 HBM4，記憶體已從配角成為決定 AI 算力瓶頸的關鍵。",
+          "高頻寬記憶體（HBM）：SK hynix 與 Samsung 供應 AI 加速器必備的高速記憶體，解決資料傳輸瓶頸。",
+          "跨足邏輯製造：Samsung 除了記憶體之外，也同時進行系統晶片設計與先進晶圓代工。",
         ],
       },
       companies: [
         {
           name: "Samsung Electronics",
           country: "韓國",
-          business: "涵蓋 DRAM／NAND／HBM 記憶體半導體、系統晶片（System LSI）設計與晶圓代工製造業務。",
-          chainRole: "中游／下游：IDM、晶圓製造與記憶體供應商",
+          business: "同時涵蓋 DRAM／NAND／HBM 記憶體、系統晶片設計與晶圓代工製造的大型整合企業。",
+          chainRole: "中游／下游：IDM、晶圓製造與記憶體",
           status: "confirmed",
         },
         {
           name: "SK hynix",
           country: "韓國",
-          business: "專注於 DRAM、NAND Flash 與高頻寬記憶體（HBM3／HBM3E／HBM4）研發與製造，並投資美國印第安納州先進封裝產線。",
+          business: "專注研發與大量製造 DRAM、NAND 與 AI 伺服器專用的高頻寬記憶體（HBM）。",
           chainRole: "下游（研究分類）：記憶體供應商",
           status: "confirmed",
         },
       ],
       cooperationSummary: {
         status: "confirmed",
-        text: "根據 SK hynix 官方新聞室於 2026 年發布的公告，SK hynix 與美國 NVIDIA 建立多年期技術與 AI 基礎設施記憶體供應合作，涵蓋 HBM3、HBM3E 至新一代 HBM4 共同開發，為現代 AI 加速器系統提供高速記憶體支援。",
+        text: "SK hynix 官方於 2026 年宣布與美國 NVIDIA 建立多年期技術與供應合作，從 HBM3／HBM3E 一路合作開發新一代 HBM4，讓 AI 運算晶片發揮最大效能。",
         relationIds: ["us-kr-hbm"],
       },
       advantages: {
         status: "inferred",
         points: [
-          "【已確認事實】SK hynix 率先量產並供應 HBM3 予 NVIDIA AI GPU，且持續推進 HBM3E 與 HBM4 研發；Samsung 亦於記憶體與 HBM4 世代積極競逐。",
-          "【合理推論】記憶體製造高度仰賴龐大資本支出與長期製程良率累積，韓國雙雄藉規模經濟與 HBM 堆疊技術建立高門檻。",
-          "【尚待查證】各機構統計之 2026 年 HBM 季度市占率會隨出貨時程浮動，本研究不在固定資料中寫死單一季度市占數字。",
+          "【已確認事實】SK hynix 率先供應 HBM3 給 NVIDIA AI 晶片，並持續推動新世代 HBM 研發；Samsung 亦為全球記憶體主力大廠。",
+          "【合理推論】記憶體製造需要龐大資金建廠與長期良率累積，韓國雙雄靠大規模產能與堆疊技術建立領先優勢。",
+          "【待查證】每季記憶體市占率會隨出貨時間波動，本研究不固定寫死單一季度數字。",
         ],
       },
       sources: [
         {
-          name: "Samsung Semiconductor 官方網站（記憶體、邏輯晶片與晶圓代工業務介紹）",
+          name: "Samsung Semiconductor 官方網站（記憶體與代工業務）",
           url: "https://semiconductor.samsung.com/",
           year: "2025–2026 年度官方網站",
           status: "confirmed",
         },
         {
-          name: "SK hynix 官方新聞室（與 NVIDIA 之 HBM 供應與多年期技術合作公告）",
+          name: "SK hynix 官方新聞室（與 NVIDIA 之 HBM 供應與合作公告）",
           url: "https://news.skhynix.com/",
-          year: "2026 年官方新聞與產品公告",
+          year: "2026 年官方新聞公告",
           status: "confirmed",
         },
       ],
@@ -435,83 +429,82 @@ window.SEMICONDUCTOR_DATA = {
       shortCode: "TW",
       regionGroup: "asia",
       roleKey: "foundry_osat",
-      tagline: "全球專業晶圓代工與封裝測試核心樞紐",
-      keySummary: "具備完整「設計 → 專業晶圓代工 → 封裝測試」聚落，承接全球先進晶片製造。",
+      tagline: "全球專業晶圓代工與封裝測試的核心樞紐",
       chainStages: ["中游：IC 設計、晶圓代工", "下游：封裝測試"],
       labelOffset: { dx: -24, dy: 22 },
+      keySummary: "靠「純晶圓代工」模式與完整科學園區聚落，成為全球先進晶片製造與封測中心。",
       overview: {
         status: "confirmed",
-        text: "臺灣建立了全球最完整的半導體垂直分工聚落，從中游 Fabless IC 設計、純晶圓代工（Pure-Play Foundry），到下游專業委外封裝測試（OSAT）皆具全球領先規模。透過不與客戶競爭的「專業晶圓代工」模式，臺灣承接來自美國等全球晶片設計公司的先進製程量產需求。",
+        text: "臺灣擁有全球最完整的半導體分工聚落。從中游的晶片設計、專門幫客戶製造的「純晶圓代工」，到最後保護並檢驗晶片的「封裝測試」，都能在島內高效率完成。",
       },
       positioning: {
         status: "confirmed",
-        summary: "全球先進晶圓代工與 OSAT 封裝測試核心樞紐，並擁有具國際規模的行動與連網 IC 設計公司。",
+        summary: "全球先進晶圓代工與封裝測試中心，並具備國際級的手機與連網 IC 設計實力。",
         highlights: [
-          "專業晶圓代工（Foundry）：TSMC 為全球最大純晶圓代工廠，主導 5nm、3nm 等先進製程並提供 CoWoS（3DFabric）先進封裝技術。",
-          "IC 設計（Fabless）：MediaTek 為臺灣最大 IC 設計公司，專注行動通訊（如天璣系列）、無線連網與邊緣 AI 晶片設計。",
-          "封裝測試（OSAT）：ASE（日月光投控）為全球最大委外封裝測試服務商，負責晶圓切割後的封裝、系統級封裝（SiP）與最終測試。",
+          "專業晶圓代工（Foundry）：TSMC 只幫客戶製造晶片、不推出自有品牌晶片，讓全球設計公司放心把機密藍圖交給台積電量產。",
+          "封裝與測試（OSAT）：ASE（日月光）是全球最大封測廠，負責把晶圓切割、封裝保護並測試品質。",
+          "IC 設計（Fabless）：MediaTek（聯發科）是臺灣最大 IC 設計公司，專攻手機晶片與無線通訊晶片。",
         ],
       },
       companies: [
         {
           name: "TSMC（台積電）",
           country: "臺灣",
-          business: "全球最大專業積體電路製造服務（Pure-Play Foundry），涵蓋先進邏輯製程與 3DFabric／CoWoS 先進封裝。",
+          business: "全球最大專業晶圓代工廠，專門替全球客戶生產先進製程晶片，並提供先進封裝技術。",
           chainRole: "中游：專業晶圓代工（Foundry）",
           status: "confirmed",
         },
         {
           name: "MediaTek（聯發科）",
           country: "臺灣",
-          business: "智慧型手機系統單晶片（SoC）、無線連網、智慧裝置與邊緣 AI 晶片設計（Fabless 模式，委託晶圓代工廠製造）。",
-          chainRole: "中游：IC 設計（Fabless 無晶圓廠模式）",
+          business: "設計智慧型手機晶片、無線網路與智慧裝置晶片，再委託晶圓代工廠製造。",
+          chainRole: "中游：IC 設計（Fabless 無晶圓廠）",
           status: "confirmed",
         },
         {
           name: "ASE（日月光）",
           country: "臺灣",
-          business: "半導體晶片封裝、系統級封裝（SiP）、扇出型／2.5D／3D 先進封裝及積體電路測試服務。",
+          business: "全球領先的半導體封裝與測試服務商，負責晶片出貨前的封裝保護與功能檢測。",
           chainRole: "下游：封裝測試服務（OSAT）",
           status: "confirmed",
         },
       ],
       cooperationSummary: {
         status: "confirmed",
-        text: "臺灣處於全球供應鏈的製造交會點：一方面向荷蘭 ASML 採購 DUV／EUV 微影設備並於本地（新竹、臺中、臺南、高雄等地晶圓廠）進行量產；另一方面為美國 NVIDIA 等無晶圓廠設計公司提供先進晶圓代工與 CoWoS 先進封裝服務。",
+        text: "臺灣是全球供應鏈的交會點：向上向荷蘭 ASML 採購微影設備來建置先進產線，向下幫美國 NVIDIA 等設計公司把晶片製造出來。",
         relationIds: ["us-tw-foundry", "nl-tw-lithography"],
       },
       advantages: {
         status: "inferred",
         points: [
-          "【已確認事實】在臺灣本土形成「設計（如 MediaTek）→ 代工（TSMC）→ 封測（ASE）」高度密集且緊密協作的完整供應鏈生態。",
-          "【合理推論】科學園區聚落大幅縮短晶圓試產、工程驗證與封測出貨的溝通與運輸距離，使先進製程能快速達到高良率量產。",
-          "【合理推論／風險並存】全球先進邏輯晶片高度集中於臺灣生產，同時也使國際客戶在年報中將地理集中度與供應中斷列為重要風險考量。",
+          "【已確認事實】臺灣內部聚集了設計（聯發科）、代工（台積電）與封測（日月光）完整生態，協作速度極快。",
+          "【合理推論】純代工模式不與客戶競爭，加上科學園區高效率與工程人才集中，讓台積電能匯聚全球訂單、持續領先先進製程。",
+          "【合理推論】但也因為先進產能高度集中於臺灣，國際客戶同時將地理集中度視為需要管理的風險。",
         ],
       },
       sources: [
         {
-          name: "TSMC 台積電投資人關係網站（年報、Form 20-F 與先進製程／3DFabric 技術說明）",
+          name: "TSMC 台積電投資人關係網站（年報與純晶圓代工介紹）",
           url: "https://investor.tsmc.com/english",
-          year: "2025 年度年報與 Form 20-F",
+          year: "2025 年度官方年報",
           status: "confirmed",
         },
         {
-          name: "MediaTek 聯發科投資人關係網站（年報與 Fabless 業務介紹）",
+          name: "MediaTek 聯發科投資人關係網站（IC 設計業務年報）",
           url: "https://corp.mediatek.com/investor-relations",
           year: "2025 年度官方年報",
           status: "confirmed",
         },
         {
-          name: "ASE 日月光投控官方網站（年報、永續報告與 OSAT 封測服務介紹）",
+          name: "ASE 日月光投控官方網站（封裝與測試服務介紹）",
           url: "https://www.aseglobal.com/",
-          year: "2025 年度年報",
+          year: "2025 年度官方年報",
           status: "confirmed",
         },
       ],
     },
   },
 
-  /* 跨國供應鏈關係（嚴格核對官方年報、新聞室與企業合作頁面） */
   relations: [
     {
       id: "us-tw-foundry",
@@ -523,25 +516,25 @@ window.SEMICONDUCTOR_DATA = {
       countriesInvolved: ["美國", "臺灣"],
       companiesInvolved: ["NVIDIA（美國）", "TSMC 台積電（臺灣）"],
       relationType: "晶片設計與晶圓代工",
-      keySummary: "美國專注設計晶片架構（Fabless），交由臺灣專業晶圓代工與先進封裝量產。",
-      color: "#38bdf8",
+      keySummary: "美國專注設計晶片架構（Fabless），交由臺灣專業晶圓代工（Foundry）與先進封裝量產。",
+      color: "#0284c7",
       arcOffset: { dx: 0, dy: 96 },
       description:
-        "根據 NVIDIA 官方 SEC Form 10-K 年報，NVIDIA 採行無晶圓廠（Fabless）模式，不擁有任何晶圓製造廠，而是高度依賴第三方晶圓代工廠——主要為臺灣的台積電（TSMC）——進行晶圓製造，並採用台積電的 CoWoS（Chip-on-Wafer-on-Substrate）先進封裝技術生產 AI 加速晶片。",
+        "NVIDIA 專注於設計 GPU 與 AI 晶片，自己不蓋晶圓廠，而是把設計好的電路交給臺灣的台積電（TSMC）進行先進製程晶圓代工與先進封裝。",
       importance:
-        "這條連線具體呈現了「晶片設計」與「晶圓製造」分離的全球垂直分工：美國企業專注架構研發與軟體生態，臺灣專業晶圓代工廠則匯聚全球訂單、承擔龐大建廠與製程研發投資。兩國高度互補，但也使高階 AI 晶片供應緊密連動美臺兩地產能與地緣環境。",
+        "這段關係是「設計」與「製造」跨海分工的最佳例子：NVIDIA 能專心把資源投在晶片設計與軟體生態；台積電則匯聚全球訂單，分攤動輒數百億美元的建廠與研發費用，雙方高度互補。",
       status: "confirmed",
       sources: [
         {
-          name: "NVIDIA 投資人關係與 SEC Form 10-K 年報（揭露 Fabless 模式、TSMC 代工及 CoWoS 先進封裝依賴）",
+          name: "NVIDIA 投資人關係與官方年報（揭露對外部晶圓代工與先進封裝之依賴）",
           url: "https://investor.nvidia.com/",
-          year: "2025–2026 年度官方申報文件",
+          year: "2025–2026 年度官方文件",
           status: "confirmed",
         },
         {
-          name: "TSMC 投資人關係網站（純晶圓代工與 3DFabric 先進封裝技術說明）",
+          name: "TSMC 投資人關係網站（專業晶圓代工服務說明）",
           url: "https://investor.tsmc.com/english",
-          year: "2025 年度年報與 Form 20-F",
+          year: "2025 年度官方年報",
           status: "confirmed",
         },
       ],
@@ -557,22 +550,22 @@ window.SEMICONDUCTOR_DATA = {
       companiesInvolved: ["Carl Zeiss SMT（德國）", "ASML（荷蘭）"],
       relationType: "關鍵光學系統供應",
       keySummary: "單一台 EUV 微影機台，仰賴德荷兩國數十年共同開發的光學與機電整合。",
-      color: "#a78bfa",
+      color: "#6d28d9",
       arcOffset: { dx: -2, dy: -42 },
       description:
-        "德國 Carl Zeiss SMT（蔡司半導體製造技術部門）為荷蘭 ASML 的極紫外光（EUV）及新一代 High-NA EUV 微影設備研發並供應極高精度的核心光學系統與特製反射鏡模組。雙方在官方網站皆將此長期深度協作形容為「兩家公司、共同事業（two companies, one business）」。",
+        "德國蔡司（Carl Zeiss SMT）為荷蘭 ASML 的極紫外光（EUV）微影設備製造極高精度的核心光學系統與特製反射鏡。雙方官網都將這段長期合作稱為「兩家公司、共同事業」。",
       importance:
-        "極紫外光波長極短，會被一般玻璃透鏡吸收，因此必須靠蔡司製造極致平整的精密反射鏡系統來聚焦光束。這段跨國關係證明，即便是單一台半導體製造設備，背後也仰賴德荷兩國數十年的跨界研發協作，無法由單一國家獨立完成。",
+        "極紫外光很容易被一般玻璃吸收，必須靠蔡司特製的超平整反射鏡才能精準曝光。這說明即便是單一台製造機器，背後也需要德荷兩國跨界合作，沒有一個國家能單獨完成。",
       status: "confirmed",
       sources: [
         {
-          name: "ZEISS SMT 官方網站（說明作為 ASML 策略光學夥伴共同開發 EUV 與 High-NA 光學系統）",
+          name: "ZEISS SMT 官方網站（EUV 光學與 ASML 夥伴關係）",
           url: "https://www.zeiss.com/semiconductor-manufacturing-technology/home.html",
           year: "2025–2026 年度官方網站",
           status: "confirmed",
         },
         {
-          name: "ASML 官方年報專區（揭露創新生態系與關鍵光學子系統共同開發模式）",
+          name: "ASML 官方年報專區（創新生態系與共同開發模式）",
           url: "https://www.asml.com/en/investors/annual-report",
           year: "2025 年度官方年報",
           status: "confirmed",
@@ -589,23 +582,23 @@ window.SEMICONDUCTOR_DATA = {
       countriesInvolved: ["美國", "韓國"],
       companiesInvolved: ["NVIDIA（美國）", "SK hynix（韓國）"],
       relationType: "記憶體供應與技術協作",
-      keySummary: "AI GPU 算力需要搭配韓國 HBM 高頻寬記憶體，才能突破資料傳輸瓶頸。",
-      color: "#fb7185",
+      keySummary: "AI 運算晶片必須搭配韓國的 HBM 高頻寬記憶體，才能突破資料傳輸速度瓶頸。",
+      color: "#be123c",
       arcOffset: { dx: 0, dy: -92 },
       description:
-        "韓國 SK hynix 是高頻寬記憶體（HBM）的主要供應商，從 HBM3、HBM3E 供應給 NVIDIA 的資料中心 AI GPU（如 H100 與 Blackwell 架構），並於 2026 年與 NVIDIA 達成多年期技術合作，共同開發新一代 HBM4 記憶體，同時在晶片設計模擬中導入 NVIDIA AI 工具。",
+        "韓國 SK hynix 長期供應高頻寬記憶體（HBM）給 NVIDIA 的 AI 運算晶片使用，並於 2026 年與 NVIDIA 建立多年期合作，共同開發下一代 HBM4 記憶體規格。",
       importance:
-        "AI 模型訓練與推論需要極大的資料吞吐速度，光靠運算晶片本身仍會受限於記憶體頻寬（俗稱「記憶體牆」），因此必須搭配韓國的高頻寬記憶體。這條雙向連線顯示美國運算架構設計與韓國高階記憶體技術之間緊密的協同演進。",
+        "AI 運算需要極快的資料讀取速度，光有強大的運算晶片還不夠，必須靠韓國的高頻寬記憶體把資料快速送進去。這條雙向連線代表美韓兩國在 AI 硬體規格上的緊密配合。",
       status: "confirmed",
       sources: [
         {
-          name: "SK hynix 官方新聞室（HBM3／HBM3E 驗證供應與 2026 年 NVIDIA 多年期技術合作公告）",
+          name: "SK hynix 官方新聞室（與 NVIDIA 之 HBM 供應與多年期技術合作公告）",
           url: "https://news.skhynix.com/",
           year: "2026 年官方新聞公告",
           status: "confirmed",
         },
         {
-          name: "NVIDIA 投資人關係網站（資料中心 AI 系統架構與供應鏈說明）",
+          name: "NVIDIA 投資人關係網站（資料中心 AI 系統架構說明）",
           url: "https://investor.nvidia.com/",
           year: "2025–2026 年度官方文件",
           status: "confirmed",
@@ -622,47 +615,47 @@ window.SEMICONDUCTOR_DATA = {
       countriesInvolved: ["荷蘭", "臺灣"],
       companiesInvolved: ["ASML（荷蘭）", "臺灣晶圓製造業者（含台積電等）"],
       relationType: "微影設備供應",
-      keySummary: "臺灣先進製程量產高度依賴荷蘭微影機台，展現歐亞跨洲供應鏈互賴。",
-      color: "#2dd4bf",
+      keySummary: "臺灣先進製程量產高度依賴荷蘭微影設備，展現「歐洲設備 → 臺灣製造」的跨洲合作。",
+      color: "#0f766e",
       arcOffset: { dx: 18, dy: -66 },
       description:
-        "荷蘭 ASML 提供晶圓製造不可或缺的 DUV 與 EUV 微影設備，並於臺灣設有龐大的現場工程安裝與維護服務團隊。依據 ASML 與台積電（TSMC）年報揭露，臺灣是 ASML 系統銷售與服務的重要區域重心，而 TSMC 亦在年報風險章節指出先進微影設備高度仰賴單一來源供應商。",
+        "荷蘭 ASML 提供晶圓製造所需的微影設備給臺灣晶圓製造業者，並在臺灣設有大型工程支援團隊。雖然 ASML 年報因保密原則不直接點名個別客戶，但明確指出臺灣是其重要的區域銷售與服務重心。",
       importance:
-        "註：ASML 年報基於客戶保密原則通常不直接點名個別客戶名稱，但透過「區域銷售集中於臺灣」及「TSMC 年報對單一 EUV 設備供應商的依賴揭露」，可確認「歐洲上游微影設備 → 臺灣先進晶圓量產」是全球供應鏈最核心的跨洲連結之一。",
+        "沒有荷蘭的微影設備，臺灣就無法把電路微縮到奈米等級；沒有臺灣的大量產能與良率經驗，這些昂貴機器也無法發揮最大價值，兩地形成了緊密的跨洲相互依賴。",
       status: "confirmed",
       sources: [
         {
-          name: "ASML 官方年報專區（揭露臺灣區域現場支援、區域銷售分布與少數邏輯／記憶體客戶集中度）",
+          name: "ASML 官方年報專區（揭露臺灣區域銷售與現場工程支援）",
           url: "https://www.asml.com/en/investors/annual-report",
           year: "2025 年度官方年報",
           status: "confirmed",
         },
         {
-          name: "TSMC 投資人關係網站（年報揭露對單一關鍵微影設備供應商之依賴與先進製程布局）",
+          name: "TSMC 投資人關係網站（年報揭露對關鍵微影設備供應商之依賴）",
           url: "https://investor.tsmc.com/english",
-          year: "2025 年度年報與 Form 20-F",
+          year: "2025 年度官方年報",
           status: "confirmed",
         },
       ],
     },
   ],
 
-  /* 網站下方的半導體產業鏈三層簡介 */
+  /* 產業鏈參考架構（供頂部「產業鏈架構」分頁使用） */
   supplyChainTiers: [
     {
       id: "upstream",
       stage: "上游",
       english: "Upstream",
       subtitle: "研發工具、精密機台與關鍵原料",
-      accentColor: "#3d7a74",
+      accentColor: "#0f766e",
       items: [
         {
           name: "EDA 軟體",
-          desc: "協助工程師繪製與驗證數十億顆電晶體電路的電子設計自動化軟體。",
+          desc: "協助工程師繪製與驗證數十億顆電晶體電路的設計自動化軟體。",
         },
         {
           name: "半導體製造設備",
-          desc: "微影、塗佈顯影、蝕刻、沉積、測試等精密機台（如 ASML、Applied Materials、Tokyo Electron、Advantest 及光學系統供應商 Carl Zeiss SMT）。",
+          desc: "微影、塗佈顯影、蝕刻、測試等精密機台（如 ASML、Applied Materials、Tokyo Electron、Advantest 及光學系統供應商 Carl Zeiss SMT）。",
         },
         {
           name: "半導體材料",
@@ -676,11 +669,11 @@ window.SEMICONDUCTOR_DATA = {
       stage: "中游",
       english: "Midstream",
       subtitle: "將電路藍圖實際製造在矽晶圓上",
-      accentColor: "#1f6f8b",
+      accentColor: "#0284c7",
       items: [
         {
           name: "IC 設計（Fabless）",
-          desc: "專注設計晶片功能與電路架構，不自行設廠製造（如 NVIDIA、聯發科 MediaTek）。",
+          desc: "專注設計晶片功能與電路架構，不自行設廠製造（如 NVIDIA、聯發科）。",
         },
         {
           name: "晶圓代工（Foundry）",
@@ -688,7 +681,7 @@ window.SEMICONDUCTOR_DATA = {
         },
         {
           name: "IDM（整合元件製造商）",
-          desc: "從晶片設計、製造到部分封測皆由自家整合執行（如 Intel、Samsung、Infineon、NXP 等具備整合能力之業者）。",
+          desc: "從晶片設計到製造皆由自家整合執行（如 Intel、Samsung、Infineon、NXP）。",
         },
       ],
       relatedCountries: ["us", "tw", "kr", "de", "nl"],
@@ -697,16 +690,16 @@ window.SEMICONDUCTOR_DATA = {
       id: "downstream",
       stage: "下游",
       english: "Downstream",
-      subtitle: "晶片保護、功能驗證與記憶體產品整合",
-      accentColor: "#8c4a5e",
+      subtitle: "晶片保護、功能驗證與記憶體整合",
+      accentColor: "#be123c",
       items: [
         {
           name: "封裝測試（OSAT）",
-          desc: "將晶圓切割成單顆裸晶、進行保護封裝（含先進封裝）並測試品質（如日月光 ASE）。",
+          desc: "將晶圓切割成單顆晶片、進行保護封裝並測試品質（如日月光 ASE）。",
         },
         {
           name: "記憶體",
-          desc: "DRAM、NAND Flash 與 AI 運算核心的高頻寬記憶體 HBM（如 Samsung Electronics、SK hynix）。",
+          desc: "DRAM、NAND 與 AI 運算核心的高頻寬記憶體 HBM（如 Samsung、SK hynix）。",
         },
       ],
       relatedCountries: ["tw", "kr"],

@@ -137,15 +137,15 @@
             深色夜景風格太平洋居中世界地圖，標示美國、荷蘭、德國、日本、韓國、臺灣六個半導體產業關鍵地區，並繪製四條發光跨國企業供應與合作關係連線。
           </desc>
           <defs id="map-defs">
-            <!-- 海洋深空放射漸層 -->
-            <radialGradient id="ocean-night-grad" cx="50%" cy="46%" r="65%">
-              <stop offset="0%" stop-color="#0f1b30" />
-              <stop offset="65%" stop-color="#091120" />
-              <stop offset="100%" stop-color="#050912" />
+            <!-- 明亮淺藍海洋漸層，投影與一般螢幕皆清楚 -->
+            <radialGradient id="ocean-night-grad" cx="50%" cy="46%" r="68%">
+              <stop offset="0%" stop-color="#f2f7fc" />
+              <stop offset="68%" stop-color="#e5eff9" />
+              <stop offset="100%" stop-color="#d8e6f4" />
             </radialGradient>
-            <!-- 夜景光點與連線柔和發光濾鏡 -->
+            <!-- 柔和光暈濾鏡 -->
             <filter id="night-glow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.6" result="blur" />
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -168,7 +168,7 @@
 
         <!-- 左下角極簡引導提示 -->
         <div class="map-floating-hint">
-          點擊國家光點或發光連線查看詳情；滑鼠移至右側邊緣展開側欄
+          點擊國家標記或連線查看「各國優勢、代表企業與全球合作」；滑鼠移至右側邊緣展開側欄
         </div>
 
         <!-- 右下角縮放倍率 -->
