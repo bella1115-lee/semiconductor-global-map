@@ -12,7 +12,7 @@
 
 window.SEMICONDUCTOR_DATA = {
   projectMeta: {
-    version: "v0.6 明亮精準報告版",
+    version: "v0.6 亮暗雙模式報告版",
     scopeNote:
       "本研究地圖聚焦於美國、荷蘭、德國、日本、韓國與臺灣六個主要參與國家／地區，呈現各國優勢、代表企業與跨國合作關係。",
     lineDisclaimer:

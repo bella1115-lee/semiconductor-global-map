@@ -1284,14 +1284,46 @@
   }
 
   /* ========================================================================
-     八、初始化
+     八、亮色／深色主題切換與初始化
      ======================================================================== */
+  function initThemeToggle() {
+    const btn = document.getElementById("theme-toggle-btn");
+    if (!btn) return;
+
+    const STORAGE_KEY = "semiconductor-map-theme";
+    const applyTheme = (theme) => {
+      const isDark = theme === "dark";
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      btn.textContent = isDark ? "☀️ 亮色" : "🌙 深色";
+    };
+
+    let savedTheme = "light";
+    try {
+      savedTheme = localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
+    } catch (_) {
+      savedTheme = "light";
+    }
+    applyTheme(savedTheme);
+
+    btn.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem(STORAGE_KEY, nextTheme);
+      } catch (_) {
+        // 無痕模式或停用 localStorage 時略過儲存
+      }
+    });
+  }
+
   function init() {
     const versionBadge = document.getElementById("project-version-badge");
     if (versionBadge && APP_DATA.projectMeta?.version) {
       versionBadge.textContent = APP_DATA.projectMeta.version;
     }
 
+    initThemeToggle();
     renderMap();
     renderQuickControls();
     renderSupplyChainSection();

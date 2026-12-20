@@ -56,6 +56,14 @@
 
         <button
           type="button"
+          class="nav-theme-btn"
+          id="theme-toggle-btn"
+          aria-pressed="false"
+          aria-label="切換深色或亮色模式"
+        >🌙 深色</button>
+
+        <button
+          type="button"
           class="nav-cta-btn"
           id="legend-toggle-btn"
           aria-expanded="false"
@@ -137,11 +145,17 @@
             深色夜景風格太平洋居中世界地圖，標示美國、荷蘭、德國、日本、韓國、臺灣六個半導體產業關鍵地區，並繪製四條發光跨國企業供應與合作關係連線。
           </desc>
           <defs id="map-defs">
-            <!-- 明亮淺藍海洋漸層，投影與一般螢幕皆清楚 -->
-            <radialGradient id="ocean-night-grad" cx="50%" cy="46%" r="68%">
+            <!-- 亮色海洋漸層（預設） -->
+            <radialGradient id="ocean-light-grad" cx="50%" cy="46%" r="68%">
               <stop offset="0%" stop-color="#f2f7fc" />
               <stop offset="68%" stop-color="#e5eff9" />
               <stop offset="100%" stop-color="#d8e6f4" />
+            </radialGradient>
+            <!-- 深色夜景海洋漸層 -->
+            <radialGradient id="ocean-dark-grad" cx="50%" cy="46%" r="65%">
+              <stop offset="0%" stop-color="#0f1b30" />
+              <stop offset="65%" stop-color="#091120" />
+              <stop offset="100%" stop-color="#050912" />
             </radialGradient>
             <!-- 柔和光暈濾鏡 -->
             <filter id="night-glow" x="-30%" y="-30%" width="160%" height="160%">
