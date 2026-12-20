@@ -74,6 +74,8 @@
     legendPopover: document.getElementById("legend-popover"),
     legendCloseBtn: document.getElementById("legend-close-btn"),
     drawerTrigger: document.getElementById("drawer-edge-trigger"),
+    mobileTrigger: document.getElementById("mobile-sheet-trigger"),
+    sheetGrabber: document.getElementById("sheet-grabber"),
     panel: document.getElementById("info-panel"),
     panelCloseBtn: document.getElementById("panel-close-btn"),
     panelModeTag: document.getElementById("panel-mode-tag"),
@@ -187,6 +189,10 @@
     els.panel.removeAttribute("inert");
     els.drawerTrigger.classList.add("is-hidden");
     els.drawerTrigger.setAttribute("aria-expanded", "true");
+    if (els.mobileTrigger) {
+      els.mobileTrigger.classList.add("is-hidden");
+      els.mobileTrigger.setAttribute("aria-expanded", "true");
+    }
   }
 
   function closeDrawer() {
@@ -195,6 +201,10 @@
     els.panel.setAttribute("inert", "");
     els.drawerTrigger.classList.remove("is-hidden");
     els.drawerTrigger.setAttribute("aria-expanded", "false");
+    if (els.mobileTrigger) {
+      els.mobileTrigger.classList.remove("is-hidden");
+      els.mobileTrigger.setAttribute("aria-expanded", "false");
+    }
   }
 
   function openLegendPopover() {
@@ -1087,6 +1097,18 @@
     els.drawerTrigger.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") openDrawer();
     });
+    if (els.mobileTrigger) {
+      els.mobileTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDrawer();
+      });
+    }
+    if (els.sheetGrabber) {
+      els.sheetGrabber.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDrawer();
+      });
+    }
     els.panelCloseBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeDrawer();
@@ -1134,11 +1156,13 @@
     let pinchStart = null;
 
     els.mapViewport.addEventListener("pointerdown", (e) => {
-      // 如果點在側欄、圖例氣泡或邊緣把手上，不觸發地圖拖曳或縮放
+      // 如果點在側欄、圖例氣泡、邊緣把手或手機底部膠囊上，不觸發地圖拖曳或縮放
       if (
         els.panel.contains(e.target) ||
         els.legendPopover.contains(e.target) ||
-        els.drawerTrigger.contains(e.target)
+        els.drawerTrigger.contains(e.target) ||
+        (els.mobileTrigger && els.mobileTrigger.contains(e.target)) ||
+        e.target.closest(".map-overlay-top-left, .map-overlay-top-right")
       ) {
         return;
       }

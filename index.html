@@ -188,7 +188,7 @@
         <!-- 右下角縮放倍率 -->
         <div class="zoom-readout" id="zoom-readout" aria-live="off">100%</div>
 
-        <!-- 右側邊緣觸發把手 -->
+        <!-- 右側邊緣觸發把手（桌機） -->
         <button
           type="button"
           class="drawer-edge-trigger"
@@ -201,7 +201,19 @@
           <span class="edge-label">導覽與資訊</span>
         </button>
 
-        <!-- 滑出式深色玻璃資訊側欄 -->
+        <!-- 手機版底部觸發膠囊（僅小螢幕顯示） -->
+        <button
+          type="button"
+          class="mobile-sheet-trigger"
+          id="mobile-sheet-trigger"
+          aria-label="展開研究導覽與說明面板"
+          aria-controls="info-panel"
+          aria-expanded="false"
+        >
+          <span>☝️ 點擊國家或連線・點此看導覽</span>
+        </button>
+
+        <!-- 滑出式資訊側欄（桌機為右側抽屜；手機為底部抽屜 Bottom Sheet） -->
         <aside
           class="info-panel"
           id="info-panel"
@@ -209,6 +221,7 @@
           aria-labelledby="panel-heading"
           inert
         >
+          <div class="sheet-grabber" id="sheet-grabber" aria-hidden="true"></div>
           <div class="panel-header">
             <div class="panel-header-top">
               <span class="panel-mode-tag" id="panel-mode-tag">探索導覽</span>
